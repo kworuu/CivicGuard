@@ -3,8 +3,10 @@ package com.example.dashboard_barangay;
 import com.example.auth.SessionContext;
 import com.example.dao.EvacuationCenterDao;
 import com.example.model.EvacuationCenter;
+import com.example.util.SceneHelper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -15,138 +17,109 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 
 public class AddBrgyController {
     @FXML private TextField centerNameField;
-    @FXML private TextField addressPathField;
-    @FXML private TextField photoPathField;
-    @FXML private ImageView photoPreview1;
-    @FXML private Label placeholderLabel1;
-    @FXML private Button btnOpenMap_extension; // You can safely delete or unmap this button from FXML
+    @FXML private ImageView imgPreview;
+    @FXML private Label lblNoImage;
+    @FXML private Button btnUploadPhoto;
     @FXML private Button btnCancel;
 
     private BigDecimal selectedLat;
     private BigDecimal selectedLon;
-    private File selectedPhotoFile;
+    private File selectedImageFile; // Temporarily holds the file they picked
     private final EvacuationCenterDao centerDao = new EvacuationCenterDao();
 
     public void initialize() {
         btnCancel.setOnAction(e -> closeWindow());
-        placeholderLabel1.setVisible(true);
-        photoPreview1.setImage(null);
-
-        // Optional: Hide the old inline map trigger button since picking now happens beforehand
-        if (btnOpenMap_extension != null) {
-            btnOpenMap_extension.setVisible(false);
-            btnOpenMap_extension.setManaged(false);
-        }
+        lblNoImage.setVisible(true);
+        imgPreview.setImage(null);
     }
 
-    public void setLocationData(String address, double lat, double lon) {
-        addressPathField.setText(address);
+    public void setLocationData(String barangayName, double lat, double lon) {
         this.selectedLat = BigDecimal.valueOf(lat);
         this.selectedLon = BigDecimal.valueOf(lon);
     }
 
     @FXML
-    private void OpenMap_extension(ActionEvent event) {
-        // Bypassed! Retained only to avoid unexpected parsing errors if FXML is not unmapped yet.
-    }
-
-    @FXML
-    private void handleBrowsePhoto(ActionEvent event) {
+    private void handleUploadPhoto() {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select Center Photo");
-        fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif")
+        fileChooser.setTitle("Select Evacuation Center Photo");
+        // Restrict them to only pick images
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg")
         );
-        File selectedFile = fileChooser.showOpenDialog(centerNameField.getScene().getWindow());
-        if (selectedFile != null) {
-            selectedPhotoFile = selectedFile;
-            photoPathField.setText(selectedFile.getName()); // Show file name instead of long absolute paths
-            Image image = new Image(selectedFile.toURI().toString());
-            photoPreview1.setImage(image);
-            placeholderLabel1.setVisible(false);
+
+        File file = fileChooser.showOpenDialog(btnUploadPhoto.getScene().getWindow());
+
+        if (file != null) {
+            this.selectedImageFile = file;
+            // Show a preview of the image in the UI
+            Image image = new Image(file.toURI().toString());
+            imgPreview.setImage(image);
+            lblNoImage.setVisible(false); // Hide the "No Image" text
         }
     }
 
     @FXML
     private void handleInsert(ActionEvent event) {
         String name = centerNameField.getText().trim();
-        String address = addressPathField.getText().trim();
+        String address = String.format("Lat: %.4f, Lng: %.4f", selectedLat.doubleValue(), selectedLon.doubleValue());
 
-        if (name.isEmpty() || address.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Validation Error", "Name and Address are required.");
+        if (name.isEmpty() || selectedLat == null || selectedLon == null) {
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "Center Name and Location are required.");
             return;
         }
+        
+        // --- NEW: PHASE 2 FILE SAVING LOGIC ---
+        String databasePhotoPath = null; // Default to null if no photo was uploaded
 
-        // --- DUAL DIRECTION FILE PROCESSING LAYER ---
-        String finalSavedResourcePath = null;
-        if (selectedPhotoFile != null) {
-            finalSavedResourcePath = copyImageToResourceFolders(selectedPhotoFile);
+        if (selectedImageFile != null) {
+            try {
+                // 1. Point to your project's resources/images folder
+                File destDir = new File("src/main/resources/images");
+                if (!destDir.exists()) {
+                    destDir.mkdirs(); // Create the folder if it doesn't exist
+                }
+
+                // 2. Give the file a unique name so it doesn't overwrite existing photos
+                String uniqueFileName = System.currentTimeMillis() + "_" + selectedImageFile.getName();
+                File destinationFile = new File(destDir, uniqueFileName);
+
+                // 3. Physically copy the file from their computer into the project folder!
+                Files.copy(selectedImageFile.toPath(), destinationFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+                // 4. This is the exact string we save to the SQL database (e.g., "/images/123456_school.jpg")
+                databasePhotoPath = "/images/" + uniqueFileName;
+
+            } catch (Exception e) {
+                System.err.println("Failed to copy image file: " + e.getMessage());
+                showAlert(Alert.AlertType.ERROR, "File Error", "Failed to save image: " + e.getMessage());
+                return; // Stop saving if image fails
+            }
         }
 
         try {
             SessionContext session = SessionContext.current();
-            if (session == null || session.getUser() == null) return;
+            if (session == null || session.getUser() == null) {
+                showAlert(Alert.AlertType.ERROR, "Session Error", "No active user session found.");
+                return;
+            }
             Long userId = session.getUser().id();
 
-            Double lat = selectedLat != null ? selectedLat.doubleValue() : 10.3157;
-            Double lon = selectedLon != null ? selectedLon.doubleValue() : 123.8854;
-
-            // Save the dynamic, clean resource path directly into the database record layer
             EvacuationCenter center = new EvacuationCenter(
-                    0, name, address, userId, finalSavedResourcePath, lat, lon, LocalDateTime.now()
+                    0, name, address, userId, databasePhotoPath, selectedLat.doubleValue(), selectedLon.doubleValue(), LocalDateTime.now()
             );
-
             centerDao.save(center);
-            showAlert(Alert.AlertType.INFORMATION, "Success", "Center '" + name + "' registered successfully!");
+            showAlert(Alert.AlertType.INFORMATION, "Success", "Center '" + name + "' registered!");
             closeWindow();
         } catch (SQLException e) {
             showAlert(Alert.AlertType.ERROR, "Database Error", e.getMessage());
-        }
-    }
-
-    /**
-     * Copies the chosen file directly to project workspace resources and active build target target folders simultaneously.
-     */
-    private String copyImageToResourceFolders(File sourceFile) {
-        String originalName = sourceFile.getName();
-        String extension = originalName.substring(originalName.lastIndexOf("."));
-        String uniqueName = "center_" + System.currentTimeMillis() + extension;
-
-        try {
-            // Layer A: Copy to local physical development codebase structure (for source persistence)
-            File devImagesDirectory = new File("src/main/resources/com/example/dashboard_barangay/images");
-            if (!devImagesDirectory.exists()) {
-                devImagesDirectory.mkdirs();
-            }
-            File devDestFile = new File(devImagesDirectory, uniqueName);
-            Files.copy(sourceFile.toPath(), devDestFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-
-            // Layer B: Mirror to current active target build directory so components load it immediately
-            var runtimeUrl = getClass().getResource("/com/example/dashboard_barangay/");
-            if (runtimeUrl != null) {
-                File runtimeDir = new File(runtimeUrl.toURI());
-                File runtimeImagesDir = new File(runtimeDir, "images");
-                if (!runtimeImagesDir.exists()) {
-                    runtimeImagesDir.mkdirs();
-                }
-                File runDestFile = new File(runtimeImagesDir, uniqueName);
-                Files.copy(sourceFile.toPath(), runDestFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            // Return relative resource locator matching standard JavaFX layout paths
-            return "/com/example/dashboard_barangay/images/" + uniqueName;
-
-        } catch (Exception e) {
-            System.err.println("Critical error mapping and copying files: " + e.getMessage());
-            return null;
         }
     }
 
