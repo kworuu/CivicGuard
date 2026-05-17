@@ -5,23 +5,23 @@ package com.example.map_logic_v2;
  *
  * <p>Unlike the admin/kiosk map, this one:</p>
  * <ul>
- *   <li>Accepts a JSON array of centers with lat/lng and fits the map bounds
- *       automatically so the view is always zoomed to exactly those centers.</li>
- *   <li>Enables dragging and scroll-wheel zoom (staff are at a desk, not a kiosk).</li>
- *   <li>Calls {@code window.javaBridge.onMarkerClick(centerId)} on marker click,
- *       which the controller intercepts to show the overlay panel.</li>
- *   <li>Exposes {@code window.highlightMarker(centerId)} so the controller can
- *       bounce a marker when a card is clicked from the list below the map.</li>
+ * <li>Accepts a JSON array of centers with lat/lng and fits the map bounds
+ * automatically so the view is always zoomed to exactly those centers.</li>
+ * <li>Enables dragging and scroll-wheel zoom (staff are at a desk, not a kiosk).</li>
+ * <li>Calls {@code window.javaBridge.onMarkerClick(centerId)} on marker click,
+ * which the controller intercepts to show the overlay panel.</li>
+ * <li>Exposes {@code window.highlightMarker(centerId)} so the controller can
+ * bounce a marker when a card is clicked from the list below the map.</li>
  * </ul>
  *
  * <p>JSON shape expected per center object:</p>
  * <pre>
  * {
- *   "id":      "1",
- *   "name":    "Lahug Elementary School",
- *   "lat":     10.3439,
- *   "lng":     123.9000,
- *   "status":  "OPEN"   // "OPEN" | "FULL"
+ * "id":      "1",
+ * "name":    "Lahug Elementary School",
+ * "lat":     10.3439,
+ * "lng":     123.9000,
+ * "status":  "OPEN"   // "OPEN" | "FULL"
  * }
  * </pre>
  */
@@ -33,9 +33,8 @@ public class BrgyMapHtmlProvider {
      * Returns the full HTML string for the barangay WebView map.
      *
      * @param centersJson syntactically-valid JSON array of center objects (see above).
-     *                    Pass {@code "[]"} for an empty map.
+     * Pass {@code "[]"} for an empty map.
      */
-    // 1. UPDATE THE METHOD SIGNATURE to accept the center coordinates
     public static String getMapHTML(String centersJson, double brgyLat, double brgyLng, int zoom, int tilePort) {
         String htmlTemplate = """
         <!DOCTYPE html>
@@ -114,6 +113,14 @@ public class BrgyMapHtmlProvider {
                     });
 
                     L.tileLayer('http://localhost:__TILE_PORT__/{z}/{x}/{y}.png').addTo(map);
+
+                    // --- NEW: COORD INTERCEPT LINK ---
+                    map.on('click', function(e) {
+                        if (window.javaBridge && typeof window.javaBridge.passPickedCoordinates === 'function') {
+                            // Forward real-time GPS tap coordinates over the nested bridge layer
+                            window.javaBridge.passPickedCoordinates(e.latlng.lat, e.latlng.lng);
+                        }
+                    });
 
                     // --- NEW: DISTANCE TRACKER ---
                     var thresholdMeters = 1500; // 1.5 Kilometers

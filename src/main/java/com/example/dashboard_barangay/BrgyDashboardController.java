@@ -84,6 +84,8 @@ public class BrgyDashboardController {
     @FXML private TableColumn<ActivityTimelineItem, String> tableColumnActCenter;
     @FXML private TableColumn<ActivityTimelineItem, String> tableColumnActBy;
 
+    private boolean isPickingLocation = false;
+
     private final ActivityTimelineDao timelineDao = new ActivityTimelineDao();
     private BrgyMapBridge mapBridge;
     private final Map<Long, HBox> mapCardByCenterId = new HashMap<>();
@@ -228,23 +230,15 @@ public class BrgyDashboardController {
 
     @FXML
     private void handleAddCenter() {
-        try {
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
-                    getClass().getResource("/com/example/dashboard_barangay/modals/add-brgyReg.fxml")
-            );
-            javafx.scene.Parent root = loader.load();
+        // Enable the picking state flag and switch the screen cursor to a plus sign
+        isPickingLocation = true;
+        webViewMap.setCursor(javafx.scene.Cursor.CROSSHAIR);
 
-            javafx.stage.Stage stage = new javafx.stage.Stage();
-            stage.setTitle("Register Evacuation Center");
-            stage.initModality(javafx.stage.Modality.WINDOW_MODAL);
-            stage.initOwner(buttonAddCenter.getScene().getWindow());
-            stage.setScene(new javafx.scene.Scene(root));
-
-            stage.showAndWait();
-            handleRefresh(); // Refresh after the modal is closed
-        } catch (Exception e) {
-            System.err.println("Failed to open Register Center modal: " + e.getMessage());
-        }
+        Alert tooltipAlert = new Alert(Alert.AlertType.INFORMATION);
+        tooltipAlert.setTitle("Location Picker Active");
+        tooltipAlert.setHeaderText(null);
+        tooltipAlert.setContentText("Click directly anywhere on the dashboard map surface to pin your new evacuation center.");
+        tooltipAlert.show();
     }
 
     private void showPanel(VBox target) {
@@ -855,6 +849,14 @@ public class BrgyDashboardController {
                 }
             });
         }
+
+        /**
+         * JavaScript will call this method when the user clicks anywhere on the map
+         * during the location-picking sequence.
+         */
+        public void passPickedCoordinates(double lat, double lng) {
+            Platform.runLater(() -> ctrl.handleMapCoordinatesSelected(lat, lng));
+        }
     }
 
     private void populateSidebarFromSession() {
@@ -952,4 +954,40 @@ public class BrgyDashboardController {
             ex.printStackTrace();
         }
     }
+
+    /**
+     * Invoked by your BrgyMapBridge layer when a coordinate click is registered on the map
+     */
+    public void handleMapCoordinatesSelected(double lat, double lng) {
+        if (!isPickingLocation) return; // Prevent arbitrary map clicks from triggering the modal
+
+        // Revert state back to normal
+        isPickingLocation = false;
+        webViewMap.setCursor(javafx.scene.Cursor.DEFAULT);
+
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
+                    getClass().getResource("/com/example/dashboard_barangay/modals/add-brgyReg.fxml")
+            );
+            javafx.scene.Parent root = loader.load();
+
+            // Inject the coordinates directly into the AddBrgyController instance
+            AddBrgyController modalController = loader.getController();
+            modalController.setLocationData("Pinned from Dashboard Map", lat, lng);
+
+            javafx.stage.Stage stage = new javafx.stage.Stage();
+            stage.setTitle("Register Evacuation Center");
+            stage.initModality(javafx.stage.Modality.WINDOW_MODAL);
+            stage.initOwner(buttonAddCenter.getScene().getWindow());
+            stage.setScene(new javafx.scene.Scene(root));
+
+            stage.showAndWait();
+            handleRefresh(); // Refresh the card rows and map pins immediately
+        } catch (Exception e) {
+            System.err.println("Failed to open register center layout window: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
 }
