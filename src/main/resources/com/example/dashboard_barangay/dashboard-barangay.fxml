@@ -206,7 +206,6 @@
                                 <!-- RIGHT SIDE: Glues Buttons together -->
                                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                                     <children>
-                                        <Button fx:id="buttonExportCsv" mnemonicParsing="false" styleClass="brgy-btn-ghost" text="↓ Export CSV" />
                                         <Button fx:id="buttonRegisterEvacuee" mnemonicParsing="false" onAction="#handleRegisterEvacuee" styleClass="brgy-btn-primary" text="+ Register Evacuee" />
                                     </children>
                                 </HBox>
@@ -217,10 +216,10 @@
                         <TableView fx:id="tableViewEvacuees" prefHeight="400.0" styleClass="brgy-table" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="tableColumnEvacId" prefWidth="60.0" text="ID" />
-                                <TableColumn fx:id="tableColumnEvacName" prefWidth="250.0" text="Full Name" />
-                                <TableColumn fx:id="tableColumnEvacCenter" prefWidth="300.0" text="Evacuation Center" />
-                                <TableColumn fx:id="tableColumnEvacBrgy" prefWidth="200.0" text="Barangay" />
-                                <TableColumn fx:id="tableColumnEvacAction" prefWidth="150.0" text="Action" />
+                                <TableColumn fx:id="tableColumnEvacName" prefWidth="250.0" text="FULL NAME" />
+                                <TableColumn fx:id="tableColumnEvacCenter" prefWidth="300.0" text="EVACUATON CENTER" />
+                                <TableColumn fx:id="tableColumnEvacBrgy" prefWidth="200.0" text="BARANGGAY" />
+                                <TableColumn fx:id="tableColumnEvacAction" prefWidth="150.0" text="ACTION" />
                             </columns>
                             <columnResizePolicy>
                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -242,17 +241,12 @@
                             <padding><Insets bottom="14.0" left="20.0" right="20.0" top="18.0" /></padding>
                             <children>
                                 <Label styleClass="brgy-card-title" text="Activity Log" />
-                                <Region HBox.hgrow="ALWAYS" />
+                                <Region maxWidth="10.0" />
+                                <TextField fx:id="textFieldSearchActivity" prefHeight="36.0" prefWidth="300.0" promptText="Search activity…" styleClass="brgy-search" />
                             </children>
                         </HBox>
 
-                        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="brgy-table-controls">
-                            <padding><Insets bottom="12.0" left="20.0" right="20.0" /></padding>
-                            <children>
-                                <TextField fx:id="textFieldSearchActivity" prefHeight="36.0" prefWidth="300.0" promptText="Search activity…" styleClass="brgy-search" />
-                                <Region HBox.hgrow="ALWAYS" />
-                            </children>
-                        </HBox>
+
 
                         <TableView fx:id="tableViewActivity" VBox.vgrow="ALWAYS">
                             <columns>

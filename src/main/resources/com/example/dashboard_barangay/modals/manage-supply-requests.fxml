@@ -18,7 +18,7 @@
            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.example.dashboard_barangay.inventory.ManageSupplyRequestsController">
 
-    <VBox styleClass="brgy-slate-modal" maxWidth="750" maxHeight="650" spacing="16.0">
+    <VBox styleClass="brgy-slate-modal" maxWidth="750" VBox.vgrow="ALWAYS" spacing="16.0">
         <padding>
             <Insets top="24.0" right="28.0" bottom="24.0" left="28.0"/>
         </padding>
