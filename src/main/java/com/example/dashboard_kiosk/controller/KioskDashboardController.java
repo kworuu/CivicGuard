@@ -7,7 +7,7 @@ import com.example.dashboard_kiosk.observer.KioskDataSubject;
 import com.example.dashboard_kiosk.session.PublicSessionMode;
 import com.example.dashboard_kiosk.session.SessionContext;
 import com.example.dashboard_kiosk.session.SessionMode;
-import com.example.map_logic_v2.BrgyMapHtmlProvider;
+import com.example.map_logic_v2.ExplorerMapHtmlProvider;
 import com.example.map_tiles.TilePrefetchService;
 import com.example.model.EvacueeRecord;
 import com.example.util.CenterEvent;
@@ -268,7 +268,7 @@ public final class KioskDashboardController implements DashboardViewObserver {
         String centersJson = buildCentersJson(centers);
 
         miniMapWebView.getEngine().loadContent(
-                BrgyMapHtmlProvider.getCityMapHTML(
+                ExplorerMapHtmlProvider.getCityMapHTML(
                         centersJson,
                         swLat, swLng, neLat, neLng,
                         centerLat, centerLng,

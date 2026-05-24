@@ -1,6 +1,6 @@
 package com.example.dao;
 
-import com.example.dashboard_barangay.RosterModalController;
+import com.example.dashboard_barangay.registration.RosterModalController;
 import com.example.model.Evacuee;
 import com.example.util.DBConnectionManager;
 

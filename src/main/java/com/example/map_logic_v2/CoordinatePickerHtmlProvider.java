@@ -1,6 +1,6 @@
 package com.example.map_logic_v2;
 
-public class PickerMapHtmlProvider {
+public class CoordinatePickerHtmlProvider {
 
     public static String getMapHTML(double brgyLat, double brgyLng, int zoom, int tilePort) {
 

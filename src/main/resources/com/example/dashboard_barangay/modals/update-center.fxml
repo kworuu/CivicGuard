@@ -16,7 +16,7 @@
             stylesheets="@../../dashboard_barangay/style.css"
             styleClass="brgy-slate-modal"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.dashboard_barangay.UpdateCenterController">
+            fx:controller="com.example.dashboard_barangay.center.UpdateCenterController">
 
     <children>
         <VBox AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"

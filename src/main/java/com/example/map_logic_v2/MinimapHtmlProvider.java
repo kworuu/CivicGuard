@@ -10,9 +10,9 @@ package com.example.map_logic_v2;
  * <p>Argao Command Center is treated as the focal point: it always renders
  * with a larger, glowing emerald pin and is the initial map center.</p>
  */
-public class MapHtmlProvider {
+public class MinimapHtmlProvider {
 
-    private MapHtmlProvider() { /* utility class */ }
+    private MinimapHtmlProvider() { /* utility class */ }
 
     /**
      * Backwards-compatible no-arg version — emits a single Argao Command
