@@ -205,6 +205,8 @@ public class BrgyDashboardController {
         setActiveNav(buttonNavMap);
         labelHeaderTitle.setText("Map View");
         labelHeaderSubtitle.setText("Live evacuation center status");
+        buttonAddCenter.setVisible(true);
+        buttonAddCenter.setManaged(true);
     }
 
     @FXML private void handleNavRegister() {
@@ -213,6 +215,8 @@ public class BrgyDashboardController {
         labelHeaderTitle.setText("Evacuee Registrations");
         labelHeaderSubtitle.setText("Register and manage evacuees in your barangay");
         loadEvacueesFromDB();
+        buttonAddCenter.setVisible(false);
+        buttonAddCenter.setManaged(false);
     }
 
     @FXML
@@ -222,6 +226,8 @@ public class BrgyDashboardController {
         labelHeaderTitle.setText("Activity Log");
         labelHeaderSubtitle.setText("Recent actions and supply requests");
         refreshActivityLog();
+        buttonAddCenter.setVisible(false);
+        buttonAddCenter.setManaged(false);
     }
 
     @FXML private void handleRefresh() {
