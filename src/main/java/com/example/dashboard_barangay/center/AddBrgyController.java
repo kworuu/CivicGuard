@@ -1,12 +1,10 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.center;
 
 import com.example.auth.SessionContext;
 import com.example.dao.EvacuationCenterDao;
 import com.example.model.EvacuationCenter;
-import com.example.util.SceneHelper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -75,26 +73,24 @@ public class AddBrgyController {
             showAlert(Alert.AlertType.WARNING, "Validation Error", "Center Name and Location are required.");
             return;
         }
-        
-        // --- NEW: PHASE 2 FILE SAVING LOGIC ---
+
         String databasePhotoPath = null; // Default to null if no photo was uploaded
 
         if (selectedImageFile != null) {
             try {
-                // 1. Point to your project's resources/images folder
+
                 File destDir = new File("src/main/resources/images");
                 if (!destDir.exists()) {
                     destDir.mkdirs(); // Create the folder if it doesn't exist
                 }
 
-                // 2. Give the file a unique name so it doesn't overwrite existing photos
                 String uniqueFileName = System.currentTimeMillis() + "_" + selectedImageFile.getName();
                 File destinationFile = new File(destDir, uniqueFileName);
 
-                // 3. Physically copy the file from their computer into the project folder!
+
                 Files.copy(selectedImageFile.toPath(), destinationFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-                // 4. This is the exact string we save to the SQL database (e.g., "/images/123456_school.jpg")
+
                 databasePhotoPath = "/images/" + uniqueFileName;
 
             } catch (Exception e) {

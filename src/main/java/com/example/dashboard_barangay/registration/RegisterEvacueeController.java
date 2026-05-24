@@ -1,4 +1,4 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.registration;
 
 import com.example.auth.SessionContext;
 import com.example.dao.EvacuationCenterDao;
@@ -49,7 +49,6 @@ public class RegisterEvacueeController {
         this.currentBarangay = barangay;
         this.onRegistrationSuccess = onSuccess;
 
-        // Change the UI text to look like an Edit Modal
         buttonRegister.setText("Save Changes");
         textFieldName.setText(currentName);
 

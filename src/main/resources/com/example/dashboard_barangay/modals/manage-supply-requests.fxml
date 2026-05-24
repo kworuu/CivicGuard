@@ -16,7 +16,7 @@
 <StackPane fx:id="modalRoot" style="-fx-background-color: rgba(15, 23, 42, 1.0);"
            stylesheets="@../style.css"
            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.example.dashboard_barangay.ManageSupplyRequestsController">
+           fx:controller="com.example.dashboard_barangay.inventory.ManageSupplyRequestsController">
 
     <VBox styleClass="brgy-slate-modal" maxWidth="750" maxHeight="650" spacing="16.0">
         <padding>

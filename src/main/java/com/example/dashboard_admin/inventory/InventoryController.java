@@ -1,6 +1,7 @@
-package com.example.dashboard_admin;
+package com.example.dashboard_admin.inventory;
 
 import com.example.dao.InventoryItemDao;
+import com.example.dao.TransactionDao;
 import com.example.dashboard_admin.views.EditItemController;
 import com.example.model.InventoryItem;
 import com.example.util.SceneHelper;
@@ -39,12 +40,12 @@ public class InventoryController {
     private final ObservableList<InventoryItem> masterData = FXCollections.observableArrayList();
     private FilteredList<InventoryItem> filteredData;
     private final InventoryItemDao inventoryDao = new InventoryItemDao();
+    private final TransactionDao transactionDao = new TransactionDao();
 
     private String currentFilterMode = "ALL";
 
     @FXML
     public void initialize() {
-        // FIX 1: Initialize FilteredList FIRST so setupTableColumns handles it safely
         filteredData = new FilteredList<>(masterData, p -> true);
 
         setupTableColumns();
@@ -128,11 +129,9 @@ public class InventoryController {
                     setText(null);
                     setGraphic(null);
                 } else {
-                    // FIX 2: Format status string with space instead of raw underscore text layout
                     setText(status == InventoryItem.StockStatus.CRITICAL ? "CRITICAL" : status.toString());
 
                     getStyleClass().removeAll("status-ok", "status-low", "status-out-of-stock");
-                    // FIX 3: Match your enum variables (OK, LOW, CRITICAL)
                     switch (status) {
                         case GREAT -> getStyleClass().add("status-ok");
                         case LOW -> getStyleClass().add("status-low");
@@ -179,11 +178,10 @@ public class InventoryController {
     private void handleEdit(InventoryItem item) {
         if (item == null) return;
 
-        // Use your existing helper to load the FXML and get the loader
         FXMLLoader loader = SceneHelper.showModalWithController(
                 "/com/example/dashboard_admin/modals/edit-inventory.fxml",
                 "Update Item",
-                mainTable // Passing the table as the owner node
+                mainTable
         );
 
         if (loader != null) {
@@ -198,17 +196,43 @@ public class InventoryController {
 
     private void handleDelete(InventoryItem item) {
         if (item == null) return;
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Delete " + item.name() + "?", ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.YES) {
-                try {
-                    if (inventoryDao.deleteById(item.id())) {
-                        loadData();
-                    }
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
+
+        try {
+            // 1. Check if transactions exist for this item ID
+            if (transactionDao.hasTransactions(item.id())) {
+                // 2. Show the specific alert message requested
+                Alert warning = new Alert(Alert.AlertType.WARNING);
+                warning.setTitle("Action Denied");
+                warning.setHeaderText(null);
+                warning.setContentText("Cant delete item there is transaction history");
+                warning.showAndWait();
+                return; // Exit the method; do not show confirmation or delete
             }
-        });
+
+            // 3. If no transactions, proceed with confirmation and deletion
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Delete " + item.name() + "?", ButtonType.YES, ButtonType.NO);
+            alert.showAndWait().ifPresent(response -> {
+                if (response == ButtonType.YES) {
+                    try {
+                        if (inventoryDao.deleteById(item.id())) {
+                            loadData();
+                        }
+                    } catch (SQLException e) {
+                        showError("Database Error", "Could not delete item.");
+                    }
+                }
+            });
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showError("Connection Error", "Failed to verify transaction history.");
+        }
+    }
+
+    private void showError(String title, String content) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 }

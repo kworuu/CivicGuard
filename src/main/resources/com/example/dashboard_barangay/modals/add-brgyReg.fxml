@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER" prefWidth="550.0" spacing="20.0" styleClass="brgy-slate-modal" stylesheets="@../style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.dashboard_barangay.AddBrgyController">
+<VBox alignment="CENTER" prefWidth="550.0" spacing="20.0" styleClass="brgy-slate-modal" stylesheets="@../style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.dashboard_barangay.center.AddBrgyController">
     <children>
         <VBox prefWidth="520.0" spacing="25.0">
             <children>
@@ -56,7 +56,7 @@
                                 </StackPane>
 
                                 <VBox spacing="5.0" alignment="CENTER_LEFT">
-                                    <Button fx:id="btnUploadPhoto" text="Browse Files..." onAction="#handleUploadPhoto" styleClass="brgy-btn-ghost"/>
+                                    <Button fx:id="btnUploadPhoto" text="Browse Files..." onAction="#handleUploadPhoto" styleClass="brgy-slate-btn-ghost"/>
                                     <Label text="Accepts .jpg, .png (Max 5MB)" textFill="#64748b" style="-fx-font-size: 11px;"/>
                                 </VBox>
                             </HBox>

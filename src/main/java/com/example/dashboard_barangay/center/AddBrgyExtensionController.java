@@ -1,8 +1,8 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.center;
 
 import com.example.auth.SessionContext;
 import com.example.model.User;
-import com.example.map_logic_v2.PickerMapHtmlProvider;
+import com.example.map_logic_v2.CoordinatePickerHtmlProvider;
 import com.example.map_tiles.TilePrefetchService;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -62,7 +62,7 @@ public class AddBrgyExtensionController {
 
         // Load the new bounded Picker HTML!
         extensionWebViewMap.getEngine().loadContent(
-                PickerMapHtmlProvider.getMapHTML(startLat, startLng, startZoom, tilePort)
+                CoordinatePickerHtmlProvider.getMapHTML(startLat, startLng, startZoom, tilePort)
         );
     }
 
