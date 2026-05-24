@@ -97,22 +97,22 @@ public final class RosterTabHelper {
         table.getColumns().addAll(colName, colStatus, colDate);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("No evacuees registered for this center."));
-        
+
         FilteredList<EvacueeRecord> filteredData = new FilteredList<>(allEvacuees, e -> e.getAssignedCenter().equals(site.title()));
-        
+
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
             filteredData.setPredicate(e -> {
                 if (!e.getAssignedCenter().equals(site.title())) return false;
                 if (newVal == null || newVal.isBlank()) return true;
-                
+
                 String q = newVal.toLowerCase();
                 return (e.getFullName() != null && e.getFullName().toLowerCase().contains(q)) ||
-                       (e.getStatus() != null && e.getStatus().toLowerCase().contains(q));
+                        (e.getStatus() != null && e.getStatus().toLowerCase().contains(q));
             });
         });
-        
+
         table.setItems(filteredData);
-        
+
         VBox.setVgrow(table, javafx.scene.layout.Priority.ALWAYS);
 
         VBox content = new VBox(header, table);

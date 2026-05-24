@@ -92,11 +92,11 @@ public final class KioskDataService {
         try (Connection conn = DBConnectionManager.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement("SELECT id, name FROM inventory_items");
              ResultSet rs = ps.executeQuery()) {
-             while(rs.next()) {
-                 itemMap.put(rs.getLong("id"), rs.getString("name"));
-             }
+            while(rs.next()) {
+                itemMap.put(rs.getLong("id"), rs.getString("name"));
+            }
         } catch(SQLException ex) {
-             logError("loadAllCenters[inventory]", ex);
+            logError("loadAllCenters[inventory]", ex);
         }
 
         List<EvacuationSite> sites = new ArrayList<>();
@@ -119,16 +119,20 @@ public final class KioskDataService {
                         }
                     }
                 }
-                
+
                 String eventLabel = rs.getString("event_label");
                 if (eventLabel == null || eventLabel.isBlank()) eventLabel = "No active event";
+
+                String status = "No active event".equalsIgnoreCase(eventLabel.trim())
+                        ? "Inactive"
+                        : "Active";
 
                 sites.add(new EvacuationSite(
                         String.valueOf(rs.getLong("id")),
                         rs.getString("name"),
                         rs.getString("address"),
                         rs.getString("barangay"),
-                        "ACTIVE",
+                        status,                      // ← was "ACTIVE"
                         formatTimestamp(rs.getString("created_at")),
                         rs.getDouble("latitude"),
                         rs.getDouble("longitude"),
