@@ -125,7 +125,7 @@ public class DashboardController {
 
                     if (request.status() == com.example.model.SupplyRequestStatus.PENDING) {
                         actionBtn.setText("Deploy");
-                        actionBtn.setStyle("-fx-background-color: #059669; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 6px; -fx-padding: 6px 16px; -fx-font-weight: bold;");
+                        actionBtn.setStyle("-fx-background-color: #059669; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 6px;");
                         actionBtn.setDisable(false);
                         setGraphic(actionBtn);
                     }

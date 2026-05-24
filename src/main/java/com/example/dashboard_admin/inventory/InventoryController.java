@@ -1,9 +1,12 @@
 package com.example.dashboard_admin.inventory;
 
+import com.example.auth.AuthService;
 import com.example.dao.InventoryItemDao;
 import com.example.dao.TransactionDao;
 import com.example.dashboard_admin.views.EditItemController;
 import com.example.model.InventoryItem;
+import com.example.util.Route;
+import com.example.util.Router;
 import com.example.util.SceneHelper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -150,6 +153,8 @@ public class InventoryController {
                 editBtn.getStyleClass().add("btn-action-edit");
                 deleteBtn.getStyleClass().add("btn-action-delete");
 
+                container.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
                 editBtn.setOnAction(event -> {
                     InventoryItem item = getTableRow().getItem();
                     handleEdit(item);
@@ -234,5 +239,20 @@ public class InventoryController {
         alert.setTitle(title);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+
+    @FXML
+    private void handleRefresh() {
+        if (searchItemField != null) {
+            searchItemField.clear();
+        }
+        changeFilterMode("ALL", filterAll);
+        loadData();
+        mainTable.refresh();
+    }
+
+    @FXML private void handleLogout() {
+        new AuthService().logout();
+        Router.getInstance().navigate(Route.KIOSK);
     }
 }

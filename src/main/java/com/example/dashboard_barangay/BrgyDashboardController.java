@@ -14,6 +14,7 @@ import com.example.util.DBConnectionManager;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -28,6 +29,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import com.example.map_tiles.TilePrefetchService;
+
+import static com.example.util.SceneHelper.dragWindow;
 
 public class BrgyDashboardController {
 
@@ -641,9 +644,9 @@ public class BrgyDashboardController {
             private final HBox pane = new HBox(8, editBtn, deleteBtn);
 
             {
-                editBtn.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-cursor: hand;");
-                deleteBtn.setStyle("-fx-background-color: #ef4444; -fx-text-fill: white; -fx-cursor: hand;");
-                pane.setAlignment(javafx.geometry.Pos.CENTER);
+                editBtn.setStyle("-fx-background-color: #059669; -fx-text-fill: white; -fx-cursor: hand; -fx-border-radius: 5;");
+                deleteBtn.setStyle("-fx-background-color: white; -fx-text-fill: #c23737;; -fx-cursor: hand; -fx-border-color: #c23737; -fx-border-radius: 5;");
+                pane.setAlignment(Pos.CENTER_LEFT);
 
                 editBtn.setOnAction(event -> {
                     EvacueeRow rowData = getTableView().getItems().get(getIndex());
@@ -691,6 +694,8 @@ public class BrgyDashboardController {
             controller.initEditData(evacueeId, rowData.name(), CURRENT_BARANGAY, this::loadEvacueesFromDB);
 
             javafx.stage.Stage stage = new javafx.stage.Stage();
+            dragWindow(root, stage, 1);
+            stage.initStyle(javafx.stage.StageStyle.TRANSPARENT);
             stage.setTitle("Edit Evacuee");
             stage.initModality(javafx.stage.Modality.WINDOW_MODAL);
             stage.initOwner(tableViewEvacuees.getScene().getWindow());
@@ -776,6 +781,8 @@ public class BrgyDashboardController {
             controller.initData(CURRENT_BARANGAY, this::loadEvacueesFromDB);
 
             javafx.stage.Stage stage = new javafx.stage.Stage();
+            dragWindow(root, stage, 1);
+            stage.initStyle(javafx.stage.StageStyle.TRANSPARENT);
             stage.setTitle("Register Evacuee");
             stage.initModality(javafx.stage.Modality.WINDOW_MODAL);
             stage.initOwner(buttonRegisterEvacuee.getScene().getWindow());
