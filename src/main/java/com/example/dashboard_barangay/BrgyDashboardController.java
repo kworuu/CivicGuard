@@ -3,7 +3,12 @@ package com.example.dashboard_barangay;
 import com.example.dao.ActivityTimelineDao;
 import com.example.dao.EvacuationCenterDao;
 import com.example.dao.EvacueeDao;
-import com.example.map_logic_v2.BrgyMapHtmlProvider;
+import com.example.dashboard_barangay.center.AddBrgyController;
+import com.example.dashboard_barangay.center.UpdateCenterController;
+import com.example.dashboard_barangay.inventory.ManageSupplyRequestsController;
+import com.example.dashboard_barangay.registration.RegisterEvacueeController;
+import com.example.dashboard_barangay.registration.RosterModalController;
+import com.example.map_logic_v2.ExplorerMapHtmlProvider;
 import com.example.model.ActivityTimelineItem;
 import com.example.util.DBConnectionManager;
 import javafx.application.Platform;
@@ -14,9 +19,10 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.web.WebView;
-import javafx.stage.Stage;
-import javafx.util.StringConverter; // FIXED IMPORT
 import netscape.javascript.JSObject;
+
+import java.io.File;
+import java.io.FileInputStream;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -57,7 +63,7 @@ public class BrgyDashboardController {
     @FXML private Label  labelOverlayTimestamp;
     @FXML private Button buttonUpdateCenter;
     @FXML private Button buttonViewRoster;
-    @FXML private Button buttonDeleteCenter; // NEW
+    @FXML private Button buttonDeleteCenter;
 
     // Center cards strip
     @FXML private HBox   hboxCenterCardsRow;
@@ -70,7 +76,7 @@ public class BrgyDashboardController {
     @FXML private TableColumn<EvacueeRow,String> tableColumnEvacName;
     @FXML private TableColumn<EvacueeRow,String> tableColumnEvacCenter;
     @FXML private TableColumn<EvacueeRow,String> tableColumnEvacBrgy;
-    @FXML private TableColumn<EvacueeRow, Void> tableColumnEvacAction; // NEW!
+    @FXML private TableColumn<EvacueeRow, Void> tableColumnEvacAction;
     @FXML private Button buttonRegisterEvacuee;
     @FXML private Button btnReturnHome;
 
@@ -82,10 +88,12 @@ public class BrgyDashboardController {
     @FXML private TableColumn<ActivityTimelineItem, String> tableColumnActCenter;
     @FXML private TableColumn<ActivityTimelineItem, String> tableColumnActBy;
 
-
     private final ActivityTimelineDao timelineDao = new ActivityTimelineDao();
     private BrgyMapBridge mapBridge;
     private final Map<Long, HBox> mapCardByCenterId = new HashMap<>();
+
+    // --- STRIKE 2: INSTANTIATING THE FACADE ---
+    private final MapEngineFacade mapFacade = new MapEngineFacade();
 
     private static final String FALLBACK_BARANGAY = "Lahug";
     private final String CURRENT_BARANGAY = resolveBarangayFromSession();
@@ -111,9 +119,7 @@ public class BrgyDashboardController {
             DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a");
 
     // Simple row models
-
-    public record EvacueeRow(
-            String id, String name, String center, String barangay) {}
+    public record EvacueeRow(String id, String name, String center, String barangay) {}
 
     public record CenterData(
             long id, String name, String address, String barangay,
@@ -132,7 +138,10 @@ public class BrgyDashboardController {
 
         loadBarangayCoordinates();
         loadCentersFromDB();
-        setupMap();
+
+        // DELEGATE TO FACADE
+        mapFacade.renderMap();
+
         setupCenterCards();
         setupRegistrationTable();
         setupActivityTable();
@@ -147,56 +156,80 @@ public class BrgyDashboardController {
                 });
     }
 
-    @FXML
-    private void handleOpenRequestSupplyModal(javafx.event.ActionEvent event) {
-        try {
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
-                    getClass().getResource("/com/example/dashboard_barangay/modals/request-supply.fxml")
+    // --- STRIKE 2: THE MAP ENGINE FACADE ---
+    // Encapsulates WebKit initialization and memory management.
+    private class MapEngineFacade {
+        private boolean isInitialized = false;
+        private int tilePort = -1;
+
+        public void renderMap() {
+            if (!isInitialized) {
+                initializeEngine();
+            } else {
+                updateMarkersInPlace();
+            }
+        }
+
+        private void initializeEngine() {
+            webViewMap.getEngine().setJavaScriptEnabled(true);
+            System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
+            webViewMap.getEngine().setUserAgent("CivicGuard/1.0");
+
+            webViewMap.getEngine().setOnAlert(event ->
+                    System.out.println("[MAP-DEBUG] " + event.getData()));
+
+            webViewMap.getEngine().getLoadWorker().stateProperty()
+                    .addListener((_obs, _old, state) -> {
+                        if (state == Worker.State.SUCCEEDED) {
+                            JSObject win = (JSObject) webViewMap.getEngine().executeScript("window");
+                            mapBridge = new BrgyMapBridge(BrgyDashboardController.this);
+                            win.setMember("javaBridge", mapBridge);
+                        }
+                    });
+
+            try {
+                tilePort = TilePrefetchService.getInstance().startServer();
+            } catch (Exception e) {
+                System.err.println("[BrgyDashboard] Could not start tile server: " + e.getMessage());
+                tilePort = -1;
+            }
+
+            webViewMap.getEngine().loadContent(
+                    ExplorerMapHtmlProvider.getMapHTML(
+                            buildCentersJson(),
+                            currentBrgyLat,
+                            currentBrgyLng,
+                            currentBrgyZoom,
+                            tilePort
+                    )
             );
-            javafx.scene.Parent root = loader.load();
+            isInitialized = true;
+        }
 
-            javafx.stage.Stage stage = new javafx.stage.Stage();
-            stage.setTitle("Request Supply");
-            stage.initModality(javafx.stage.Modality.APPLICATION_MODAL); // Keeps background unclickable
-
-            // Grab the main dashboard window reference
-            javafx.stage.Window parentWindow = anchorPaneMainRoot.getScene().getWindow();
-            stage.initOwner(parentWindow);
-            stage.setScene(new javafx.scene.Scene(root));
-
-            // Math-centering calculations before showing the view
-            stage.setOnShown(windowEvent -> {
-                stage.setX(parentWindow.getX() + (parentWindow.getWidth() / 2) - (stage.getWidth() / 2));
-                stage.setY(parentWindow.getY() + (parentWindow.getHeight() / 2) - (stage.getHeight() / 2));
-            });
-
-            stage.showAndWait();
-
-            // Optional: Refresh any tables on your dashboard after the modal finishes closing
-            refreshActivityLog();
-
-        } catch (Exception e) {
-            System.err.println("Error launching the Request Supply floating stage: " + e.getMessage());
-            e.printStackTrace();
+        private void updateMarkersInPlace() {
+            try {
+                String json = buildCentersJson();
+                webViewMap.getEngine().executeScript("if(window.updateMarkers) window.updateMarkers(" + json + ");");
+            } catch (Exception e) {
+                System.err.println("[MapFacade] Failed to update markers via JS: " + e.getMessage());
+            }
         }
     }
 
     private void loadBarangayCoordinates() {
-        String sql = "SELECT display_name AS name, latitude, longitude, zoom FROM users WHERE role = 'barangay' AND latitude IS NOT NULL";
-
-        try (java.sql.Connection conn = com.example.util.DBConnectionManager.getInstance().getConnection();
-             java.sql.PreparedStatement ps = conn.prepareStatement(sql);
-             java.sql.ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                String name = rs.getString("name");
-                double lat = rs.getDouble("latitude");
-                double lng = rs.getDouble("longitude");
-
-                // For example: mapBridge.addBarangayMarker(name, lat, lng);
+        String sql = "SELECT latitude, longitude, zoom FROM users WHERE role = 'barangay' AND display_name = ?";
+        try (Connection conn = DBConnectionManager.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, CURRENT_BARANGAY);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    currentBrgyLat = rs.getDouble("latitude");
+                    currentBrgyLng = rs.getDouble("longitude");
+                    currentBrgyZoom = rs.getInt("zoom");
+                }
             }
-        } catch (java.sql.SQLException e) {
-            System.err.println("Failed to load barangay coordinates: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Failed to load coordinates for barangay " + CURRENT_BARANGAY + ": " + e.getMessage());
         }
     }
 
@@ -205,8 +238,6 @@ public class BrgyDashboardController {
         setActiveNav(buttonNavMap);
         labelHeaderTitle.setText("Map View");
         labelHeaderSubtitle.setText("Live evacuation center status");
-        buttonAddCenter.setVisible(true);
-        buttonAddCenter.setManaged(true);
     }
 
     @FXML private void handleNavRegister() {
@@ -215,8 +246,6 @@ public class BrgyDashboardController {
         labelHeaderTitle.setText("Evacuee Registrations");
         labelHeaderSubtitle.setText("Register and manage evacuees in your barangay");
         loadEvacueesFromDB();
-        buttonAddCenter.setVisible(false);
-        buttonAddCenter.setManaged(false);
     }
 
     @FXML
@@ -226,14 +255,15 @@ public class BrgyDashboardController {
         labelHeaderTitle.setText("Activity Log");
         labelHeaderSubtitle.setText("Recent actions and supply requests");
         refreshActivityLog();
-        buttonAddCenter.setVisible(false);
-        buttonAddCenter.setManaged(false);
     }
 
     @FXML private void handleRefresh() {
         loadCentersFromDB();
         setupCenterCards();
-        setupMap();
+
+        // DELEGATE TO FACADE (Will update via JS instead of reloading HTML)
+        mapFacade.renderMap();
+
         if (selectedCenter != null) {
             centers.stream()
                     .filter(c -> c.id() == selectedCenter.id())
@@ -241,6 +271,7 @@ public class BrgyDashboardController {
                     .ifPresent(this::showOverlay);
         }
     }
+
     @FXML
     private void handleLogout() {
         new com.example.auth.AuthService().logout();
@@ -259,11 +290,8 @@ public class BrgyDashboardController {
 
     @FXML
     private void handleAddCenter() {
-
         try {
             webViewMap.getEngine().executeScript("window.enablePinningMode();");
-            
-            // Show a quick instruction to the user
             Alert info = new Alert(Alert.AlertType.INFORMATION, "Click anywhere on the map to drop the pin for the new evacuation center.", ButtonType.OK);
             info.setTitle("Pin Location");
             info.setHeaderText("Map Pinning Mode Active");
@@ -280,7 +308,6 @@ public class BrgyDashboardController {
             );
             javafx.scene.Parent root = loader.load();
 
-            // Pass the coordinates to the old modal controller
             AddBrgyController controller = loader.getController();
             if(controller != null) {
                 controller.setLocationData(CURRENT_BARANGAY, lat, lng);
@@ -316,54 +343,18 @@ public class BrgyDashboardController {
 
     private void loadCentersFromDB() {
         centers.clear();
-        String sql = """
-        SELECT
-            ec.id, ec.name, ec.address, u.display_name as barangay, ec.photo_path,
-            ec.latitude, ec.longitude,
-            csu.event_label, csu.available_item_ids, csu.updated_at
-        FROM evacuation_centers ec
-        JOIN users u ON ec.user_id = u.id
-        LEFT JOIN (
-            SELECT center_id,
-                   event_label, available_item_ids, updated_at,
-                   ROW_NUMBER() OVER (PARTITION BY center_id ORDER BY updated_at DESC) AS rn
-            FROM center_status_updates
-        ) csu ON csu.center_id = ec.id AND csu.rn = 1
-        WHERE u.display_name = ?
-        ORDER BY ec.name
-        """;
-        try (Connection conn = DBConnectionManager.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, CURRENT_BARANGAY);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    long id = rs.getLong("id");
-                    String name = rs.getString("name");
-                    String address = rs.getString("address");
-                    String barangay = rs.getString("barangay");
-                    String photoPath = rs.getString("photo_path");
-                    double lat = rs.getDouble("latitude");
-                    double lng = rs.getDouble("longitude");
-
-                    String eventLabel = rs.getString("event_label");
-                    if (eventLabel == null) eventLabel = "No active event";
-
-                    String itemJson = rs.getString("available_item_ids");
-                    List<String> items = resolveItemNames(itemJson);
-
-                    String updatedAtRaw = rs.getString("updated_at");
-                    String updatedAt = formatTimestamp(updatedAtRaw);
-
-                    centers.add(new CenterData(
-                            id, name, address, barangay,
-                            lat, lng, photoPath,
-                            eventLabel, items, updatedAt));
-                }
+        try {
+            EvacuationCenterDao dao = new EvacuationCenterDao();
+            var results = dao.findCentersWithStatusByBarangay(CURRENT_BARANGAY);
+            for (var res : results) {
+                centers.add(new CenterData(
+                        res.id(), res.name(), res.address(), CURRENT_BARANGAY, res.lat(), res.lng(), res.photoPath(),
+                        (res.event() == null ? "No active event" : res.event()),
+                        resolveItemNames(res.itemsJson()), formatTimestamp(res.updated())
+                ));
             }
         } catch (SQLException e) {
-            System.err.println("[BrgyDashboard] DB error loading centers: " + e.getMessage());
+            System.err.println("[BrgyDashboard] DAO error: " + e.getMessage());
         }
     }
 
@@ -408,43 +399,6 @@ public class BrgyDashboardController {
         }
     }
 
-    private void setupMap() {
-        webViewMap.getEngine().setJavaScriptEnabled(true);
-        System.setProperty("sun.net.http.allowRestrictedHeaders", "true");
-        webViewMap.getEngine().setUserAgent("CivicGuard/1.0");
-
-        webViewMap.getEngine().setOnAlert(event ->
-                System.out.println("[MAP-DEBUG] " + event.getData()));
-
-        webViewMap.getEngine().getLoadWorker().stateProperty()
-                .addListener((_obs, _old, state) -> {
-                    if (state == Worker.State.SUCCEEDED) {
-                        JSObject win = (JSObject) webViewMap.getEngine()
-                                .executeScript("window");
-                        this.mapBridge = new BrgyMapBridge(this);
-                        win.setMember("javaBridge", this.mapBridge);
-                    }
-                });
-
-        int tilePort;
-        try {
-            tilePort = TilePrefetchService.getInstance().startServer();
-        } catch (Exception e) {
-            System.err.println("[BrgyDashboard] Could not start tile server: " + e.getMessage());
-            tilePort = -1;
-        }
-
-        webViewMap.getEngine().loadContent(
-                BrgyMapHtmlProvider.getMapHTML(
-                        buildCentersJson(),
-                        currentBrgyLat,
-                        currentBrgyLng,
-                        currentBrgyZoom,
-                        tilePort
-                )
-        );
-    }
-
     private String buildCentersJson() {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < centers.size(); i++) {
@@ -484,7 +438,9 @@ public class BrgyDashboardController {
 
         if (c.photoPath() != null && !c.photoPath().isBlank()) {
             try {
-                Image img = new Image(getClass().getResourceAsStream(c.photoPath()));
+                String relativePath = c.photoPath().startsWith("/") ? c.photoPath().substring(1) : c.photoPath();
+                File imageFile = new File(relativePath);
+                Image img = new Image(new FileInputStream(imageFile));
                 imgOverlayCenter.setImage(img);
                 imgOverlayCenter.setVisible(true);
                 imgOverlayCenter.setManaged(true);
@@ -585,7 +541,9 @@ public class BrgyDashboardController {
 
         if (c.photoPath() != null && !c.photoPath().isBlank()) {
             try {
-                imgCard.setImage(new Image(getClass().getResourceAsStream(c.photoPath())));
+                String relativePath = c.photoPath().startsWith("/") ? c.photoPath().substring(1) : c.photoPath();
+                File imageFile = new File(relativePath);
+                imgCard.setImage(new Image(new FileInputStream(imageFile)));
             } catch (Exception ignored) {}
         }
 
@@ -671,14 +629,12 @@ public class BrgyDashboardController {
         tableColumnEvacBrgy.setCellValueFactory(d ->
                 new javafx.beans.property.SimpleStringProperty(d.getValue().barangay()));
 
-        // NEW: Inline Action Buttons (Edit / Delete)
         tableColumnEvacAction.setCellFactory(param -> new TableCell<>() {
             private final Button editBtn = new Button("Edit");
             private final Button deleteBtn = new Button("Delete");
             private final HBox pane = new HBox(8, editBtn, deleteBtn);
 
             {
-
                 editBtn.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-cursor: hand;");
                 deleteBtn.setStyle("-fx-background-color: #ef4444; -fx-text-fill: white; -fx-cursor: hand;");
                 pane.setAlignment(javafx.geometry.Pos.CENTER);
@@ -708,7 +664,7 @@ public class BrgyDashboardController {
             if (res == ButtonType.YES) {
                 try {
                     new com.example.dao.EvacueeDao().delete(Long.parseLong(rowData.id()));
-                    loadEvacueesFromDB(); // Refresh table instantly
+                    loadEvacueesFromDB();
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -725,7 +681,6 @@ public class BrgyDashboardController {
 
             RegisterEvacueeController controller = loader.getController();
 
-            // TRIGGER EDIT MODE
             long evacueeId = Long.parseLong(rowData.id());
             controller.initEditData(evacueeId, rowData.name(), CURRENT_BARANGAY, this::loadEvacueesFromDB);
 
@@ -745,7 +700,6 @@ public class BrgyDashboardController {
             SELECT e.id, e.full_name_enc, ec.name AS center_name, u.display_name AS barangay
             FROM evacuees e
             JOIN evacuation_centers ec ON e.evacuation_center_id = ec.id
-            -- FIXED: We now check who owns the CENTER, not who registered the evacuee!
             JOIN users u ON ec.user_id = u.id 
             WHERE u.display_name = ?
             ORDER BY e.created_at DESC
@@ -772,6 +726,7 @@ public class BrgyDashboardController {
         }
         tableViewEvacuees.setItems(rows);
     }
+
     @FXML private void handleUpdateCenter() {
         if (selectedCenter == null) return;
         try {
@@ -781,7 +736,6 @@ public class BrgyDashboardController {
             javafx.scene.Parent root = loader.load();
 
             UpdateCenterController controller = loader.getController();
-            // PASS THE EXTRA DATA SO THE MODAL CAN LOAD IT!
             controller.initData(
                     selectedCenter.id(),
                     selectedCenter.name(),
@@ -866,7 +820,6 @@ public class BrgyDashboardController {
             Platform.runLater(() -> ctrl.onMarkerClicked(centerId));
         }
 
-        // NEW: Receives the lat/lng from Phase 1
         public void onMapClicked(double lat, double lng) {
             Platform.runLater(() -> ctrl.openAddCenterModal(lat, lng));
         }
@@ -902,6 +855,7 @@ public class BrgyDashboardController {
             case STAFF    -> "Response Officer";
         };
     }
+
     @FXML
     private void handleOpenSupplyRequests() {
         try {
@@ -918,13 +872,13 @@ public class BrgyDashboardController {
             System.err.println("Failed to open supply requests modal: " + e.getMessage());
         }
     }
+
     private void handleDeleteCenter(long centerId) {
         try {
             EvacueeDao evacDao = new EvacueeDao();
             int evacueeCount = evacDao.countByCenter(centerId);
 
             if (evacueeCount > 0) {
-                // If there are evacuees, grab all OTHER centers in the barangay
                 List<CenterData> otherCenters = centers.stream()
                         .filter(c -> c.id() != centerId)
                         .toList();
@@ -935,21 +889,19 @@ public class BrgyDashboardController {
                     return;
                 }
 
-                // where to move
                 ChoiceDialog<CenterData> dialog = new ChoiceDialog<>(otherCenters.get(0), otherCenters);
                 dialog.setTitle("Evacuee Mass Reassignment");
                 dialog.setHeaderText("This center currently houses " + evacueeCount + " evacuees.\nYou must reassign them to another center before demolishing this one.");
                 dialog.setContentText("Select destination center:");
 
-                // migration and delete!
                 dialog.showAndWait().ifPresent(chosenCenter -> {
                     try {
                         evacDao.reassignAll(centerId, chosenCenter.id());
                         new EvacuationCenterDao().delete(centerId);
 
                         handleOverlayClose();
-                        handleRefresh();       // Refresh the map markers
-                        loadEvacueesFromDB();  // Refresh the main registration table
+                        handleRefresh();
+                        loadEvacueesFromDB();
 
                         Alert success = new Alert(Alert.AlertType.INFORMATION, "Center deleted! " + evacueeCount + " evacuees were safely transferred to " + chosenCenter.name() + ".", ButtonType.OK);
                         success.showAndWait();
@@ -959,7 +911,6 @@ public class BrgyDashboardController {
                 });
 
             } else {
-                // Standard deletion if the building is completely empty
                 Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to permanently delete this empty evacuation center?", ButtonType.YES, ButtonType.NO);
                 alert.showAndWait().ifPresent(response -> {
                     if (response == ButtonType.YES) {

@@ -6,7 +6,7 @@ import javafx.application.Platform;
  * A bridge to receive JavaScript events from the map's WebView.
  * This version is simplified to have no external dependencies.
  */
-public class MapBridge {
+public class MapEventBridge {
 
     /**
      * Called from JavaScript when a map marker is clicked.

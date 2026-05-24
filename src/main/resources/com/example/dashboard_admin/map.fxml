@@ -19,7 +19,7 @@
 <?import javafx.scene.control.ScrollPane?>
 
 <?import java.lang.String?>
-<BorderPane fx:id="mainRoot" prefHeight="800.0" prefWidth="1280.0" styleClass="root-pane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.dashboard_admin.MapViewController">
+<BorderPane fx:id="mainRoot" prefHeight="800.0" prefWidth="1280.0" styleClass="root-pane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.dashboard_admin.map.MapViewController">
 
     <!-- SIDEBAR (Locked to the Left) -->
     <left>

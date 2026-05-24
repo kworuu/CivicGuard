@@ -1,4 +1,4 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.registration;
 
 import com.example.auth.SessionContext;
 import com.example.dao.EvacuationCenterDao;

@@ -14,7 +14,7 @@
 <StackPane fx:id="modalRoot" style="-fx-background-color: rgba(15, 23, 42, 0.8);"
            stylesheets="@../style.css"
            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.example.dashboard_barangay.RosterModalController">
+           fx:controller="com.example.dashboard_barangay.registration.RosterModalController">
 
     <VBox styleClass="brgy-slate-modal" maxWidth="600" maxHeight="550" spacing="16.0">
         <padding>

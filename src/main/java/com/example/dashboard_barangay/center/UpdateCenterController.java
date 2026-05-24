@@ -1,4 +1,4 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.center;
 
 import com.example.dao.EvacuationCenterDao;
 import com.example.dao.InventoryItemDao;

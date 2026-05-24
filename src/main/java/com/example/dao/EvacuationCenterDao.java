@@ -83,4 +83,39 @@ public class EvacuationCenterDao {
             ps.executeUpdate();
         }
     }
+    public List<CenterDataQuery> findCentersWithStatusByBarangay(String barangayName) throws SQLException {
+        List<CenterDataQuery> results = new ArrayList<>();
+        String sql = """
+        SELECT
+            ec.id, ec.name, ec.address, u.display_name as barangay, ec.photo_path,
+            ec.latitude, ec.longitude,
+            csu.event_label, csu.available_item_ids, csu.updated_at
+        FROM evacuation_centers ec
+        JOIN users u ON ec.user_id = u.id
+        LEFT JOIN (
+            SELECT center_id, event_label, available_item_ids, updated_at,
+                   ROW_NUMBER() OVER (PARTITION BY center_id ORDER BY updated_at DESC) AS rn
+            FROM center_status_updates
+        ) csu ON csu.center_id = ec.id AND csu.rn = 1
+        WHERE u.display_name = ?
+        ORDER BY ec.name
+        """;
+        try (Connection conn = DBConnectionManager.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, barangayName);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    results.add(new CenterDataQuery(
+                            rs.getLong("id"), rs.getString("name"), rs.getString("address"),
+                            rs.getString("photo_path"), rs.getDouble("latitude"), rs.getDouble("longitude"),
+                            rs.getString("event_label"), rs.getString("available_item_ids"), rs.getString("updated_at")
+                    ));
+                }
+            }
+        }
+        return results;
+    }
+    // Add this helper record inside EvacuationCenterDao.java or as a separate file
+    public record CenterDataQuery(long id, String name, String address, String photoPath, double lat, double lng,
+                                  String event, String itemsJson, String updated) {}
 }
