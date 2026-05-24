@@ -749,47 +749,31 @@
  * ═══════════════════════════════════════════════════════════════
  *  EVENTS DRAWER  —  Add these rules to your existing style.css
  * ═══════════════════════════════════════════════════════════════
- *
- *  The drawer (.kiosk-event-cell) is a full-height VBox anchored to
- *  the right edge of the root AnchorPane. It slides in/out via
- *  translateX animation in EventCellController.
- *
- *  Colour tokens reuse the existing CivicGuard palette:
- *    Surface  #FFFFFF   Border  #E0D4BE   Text-1  #1C1917
- *    Accent   #5A6E4F   Text-3  #A8A29E
- * ═══════════════════════════════════════════════════════════════
  */
 
-/* ── Outer shell ─────────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════
+   KIOSK EVENT-CELL DRAWER — dark cards (matches .alert-item)
+   ════════════════════════════════════════════════════════ */
 
+/* Drawer shell — uses the same white panel as .right-panel */
 .kiosk-event-cell {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E0D4BE;
-    -fx-border-width: 0 0 0 1;          /* left border only — right is the window edge */
-
-    /*
-     * Drop-shadow pulled LEFT so it appears to cast a shadow onto
-     * the content behind the drawer (map / table).
-     * Gaussian blur 20, spread 0, offset x=-6 y=0.
-     */
-    -fx-effect: dropshadow(gaussian, rgba(28,25,23,0.18), 20, 0, -6, 0);
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 0 1;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.18), 20, 0, -6, 0);
 }
 
-/* ── Drawer header row ───────────────────────────────────────── */
-
 .kiosk-event-header {
-    -fx-background-color: #FDFCF9;
-    -fx-border-color: #F0EBE0;
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #f1f5f9;
     -fx-border-width: 0 0 1 0;
 }
 
 .kiosk-event-title {
     -fx-font-size: 14;
     -fx-font-weight: bold;
-    -fx-text-fill: #1C1917;
+    -fx-text-fill: #0f172a;
 }
-
-/* ── Scroll pane that holds the alert list ───────────────────── */
 
 .kiosk-event-scroll {
     -fx-background-color: transparent;
@@ -797,47 +781,91 @@
     -fx-border-width: 0;
     -fx-padding: 0;
 }
-
-.kiosk-event-scroll > .viewport {
-    -fx-background-color: #FFFFFF;
-}
-
-.kiosk-event-scroll .scroll-bar:vertical {
-    -fx-background-color: transparent;
-    -fx-pref-width: 5;
-}
-
+.kiosk-event-scroll > .viewport { -fx-background-color: #ffffff; }
+.kiosk-event-scroll .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 5; }
 .kiosk-event-scroll .scroll-bar:vertical .thumb {
-    -fx-background-color: #D0C9BE;
+    -fx-background-color: #cbd5e1;
     -fx-background-radius: 3;
 }
 
-.evacuee-list-box {
-    -fx-background-color: #F7F5EE;
-    -fx-background-radius: 6;
-    -fx-border-color: #E0D4BE;
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
-    -fx-padding: 8 10;
+/* Section header (ACTIVE / INACTIVE) */
+.kiosk-event-section-header {
+    -fx-font-size: 11;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94a3b8;
+    -fx-padding: 10 2 2 2;
 }
 
-.evacuee-list-row {
+/* ── Event card text (cards keep the dark .alert-item background) ── */
+
+/* Timestamp line — NOT bold */
+.kiosk-event-cell .alert-time {
+    -fx-font-size: 10;
+    -fx-text-fill: #94a3b8;
+    -fx-font-weight: normal;
+}
+
+/* Center name — white */
+.kiosk-event-cell .alert-title {
+    -fx-font-size: 13;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+/* Event label — base (overridden per active/inactive below) */
+.kiosk-event-cell .alert-qty {
     -fx-font-size: 12;
-    -fx-text-fill: #1C1917;
-    -fx-padding: 3 0;
-    -fx-border-color: #F0EBE0;
-    -fx-border-width: 0 0 1 0;
+    -fx-wrap-text: true;
 }
 
-.evacuee-list-row:last-child {
-    -fx-border-width: 0;
+/* ACTIVE centers — dark card, dark green event label + green left accent */
+.kiosk-event-cell .alert-item-warning {
+    -fx-background-color: #1e293b;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color: #334155 #334155 #334155 #10b981;
+}
+.kiosk-event-cell .alert-item-warning:hover {
+    -fx-background-color: #334155;
+}
+.kiosk-event-cell .alert-item-warning .alert-qty {
+    -fx-text-fill: #047857;
+    -fx-font-weight: bold;
 }
 
-/*
- * ── NOTE on the old .kiosk-event-tab ──────────────────────────
- *
- *  The "Drawer tab" HBox from EventCell v1 has been REMOVED.
- *  The toggle is now the "⚡ Events" button in the header bar
- *  (styleClass="btn-outline"), so no separate tab stub is needed.
- *  You can safely delete the old .kiosk-event-tab rule if present.
- */
+/* INACTIVE centers — dark card, red event label + red left accent */
+.kiosk-event-cell .alert-item-info {
+    -fx-background-color: #1e293b;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color: #334155 #334155 #334155 #ef4444;
+}
+.kiosk-event-cell .alert-item-info:hover {
+    -fx-background-color: #334155;
+}
+.kiosk-event-cell .alert-item-info .alert-qty {
+    -fx-text-fill: #ef4444;
+    -fx-font-weight: bold;
+}
+
+/* Search dropdown — white card, emerald hover */
+.search-results-list {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.15), 14, 0, 0, 6);
+}
+.search-results-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #0f172a;
+    -fx-padding: 8 14;
+    -fx-font-size: 13;
+}
+.search-results-list .list-cell:hover {
+    -fx-background-color: #ecfdf5;
+    -fx-text-fill: #065f46;
+    -fx-cursor: hand;
+}
+.search-results-list .list-cell:filled:selected {
+    -fx-background-color: #d1fae5;
+    -fx-text-fill: #0f172a;
+}

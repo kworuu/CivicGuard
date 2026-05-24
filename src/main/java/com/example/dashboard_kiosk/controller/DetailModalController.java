@@ -1,6 +1,5 @@
 package com.example.dashboard_kiosk.controller;
 
-import com.example.dashboard_kiosk.KioskConstants;
 import com.example.dashboard_kiosk.model.EvacuationSite;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -16,6 +15,10 @@ import java.util.function.Consumer;
 
 /**
  * Controller for the floating bottom-left detail-modal overlay (read-only / kiosk).
+ *
+ * <p>The former "View Evacuee Roster" action has been replaced by
+ * "Search where I'm assigned to": it forwards the current center to the
+ * dashboard so the centers search field can be pre-filled with its name.</p>
  */
 public final class DetailModalController {
 
@@ -31,12 +34,19 @@ public final class DetailModalController {
     @FXML private Button     buttonOverlayClose;
 
     private EvacuationSite currentSite;
-    private Consumer<EvacuationSite> onViewRoster;
+
+    /** Invoked when the user taps "Search where I'm assigned to". */
+    private Consumer<EvacuationSite> onSearchAssigned;
 
     public AnchorPane getRoot() { return modalRoot; }
 
+    /** Kept name for wiring compatibility; now drives the search action. */
     public void setOnViewRoster(Consumer<EvacuationSite> handler) {
-        this.onViewRoster = handler;
+        this.onSearchAssigned = handler;
+    }
+
+    public void setOnSearchAssigned(Consumer<EvacuationSite> handler) {
+        this.onSearchAssigned = handler;
     }
 
     public void show(EvacuationSite site) {
@@ -45,7 +55,7 @@ public final class DetailModalController {
 
         labelOverlayName.setText(site.title());
         labelOverlayAddress.setText(site.address());
-        
+
         labelOverlayEvent.setText(site.eventLabel() != null ? site.eventLabel() : "No active event");
         labelOverlayTimestamp.setText("Updated: " + (site.updatedAt() != null ? site.updatedAt() : "—"));
 
@@ -81,14 +91,20 @@ public final class DetailModalController {
 
     @FXML
     private void handleViewRoster() {
-        if (onViewRoster != null && currentSite != null) {
-            onViewRoster.accept(currentSite);
+        if (onSearchAssigned != null && currentSite != null) {
+            onSearchAssigned.accept(currentSite);
         }
     }
 
     private void renderSupplies(List<String> supplies) {
         if (flowPaneOverlayPills == null) return;
         flowPaneOverlayPills.getChildren().clear();
+        if (supplies.isEmpty()) {
+            Label none = new Label("No supplies listed");
+            none.getStyleClass().add("detail-meta");
+            flowPaneOverlayPills.getChildren().add(none);
+            return;
+        }
         for (String supply : supplies) {
             Label pill = new Label(supply);
             pill.getStyleClass().add("supply-tag");

@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -21,7 +22,7 @@
         <HBox AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
 
-                <!-- ══ SIDEBAR ═════════════════════════════════════════ -->
+                <!-- SIDEBAR -->
                 <VBox prefWidth="230.0" styleClass="sidebar" HBox.hgrow="NEVER">
                     <children>
                         <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="logo-container">
@@ -48,14 +49,15 @@
                     </children>
                 </VBox>
 
-                <!-- ══ MAIN COLUMN ═════════════════════════════════════ -->
+                <!-- MAIN COLUMN -->
                 <VBox HBox.hgrow="ALWAYS">
                     <children>
 
-                        <!-- ── HEADER BAR ─────────────────────────── -->
-                        <HBox alignment="CENTER_LEFT" prefHeight="64.0" spacing="12.0" styleClass="header-bar">
+                        <!-- HEADER BAR -->
+                        <HBox alignment="CENTER_LEFT" prefHeight="64.0" spacing="16.0" styleClass="header-bar">
                             <padding><Insets left="28.0" right="28.0" /></padding>
                             <children>
+
                                 <VBox alignment="CENTER_LEFT">
                                     <children>
                                         <Label styleClass="header-title" text="Evacuation Status" />
@@ -65,54 +67,48 @@
 
                                 <Region HBox.hgrow="ALWAYS" />
 
+                                <HBox alignment="CENTER">
+                                    <children>
+                                        <TextField fx:id="searchField" prefHeight="38.0" prefWidth="320.0" promptText="Search evacuation center..." styleClass="search-field" />
+                                    </children>
+                                </HBox>
+
+                                <Region HBox.hgrow="ALWAYS" />
+
                                 <HBox alignment="CENTER" spacing="10.0">
                                     <children>
-
-                                        <Button fx:id="btnBarangayLogin" mnemonicParsing="false" onAction="#handleBarangayLogin" styleClass="btn-outline" text="Barangay Login" />
-                                        <Button fx:id="btnAdminLogin" mnemonicParsing="false" onAction="#handleAdminLogin" styleClass="btn-primary" text="Admin Login" />
-
                                         <Button mnemonicParsing="false" styleClass="btn-refresh" text="↻" />
+                                        <Button fx:id="btnAdminLogin" mnemonicParsing="false" onAction="#handleAdminLogin" styleClass="btn-primary" text="Admin Login" />
+                                        <Button fx:id="btnBarangayLogin" mnemonicParsing="false" onAction="#handleBarangayLogin" styleClass="btn-outline" text="Barangay Login" />
                                     </children>
                                 </HBox>
                             </children>
                         </HBox>
 
-                        <!-- ── MAP REGION + BOTTOM TABS ──────────── -->
+                        <!-- MAP REGION + BOTTOM TABS -->
                         <VBox VBox.vgrow="ALWAYS">
                             <children>
 
-                                <!-- Full-bleed map layer -->
                                 <StackPane VBox.vgrow="ALWAYS">
                                     <children>
                                         <WebView fx:id="miniMapWebView" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" />
 
-                                        <!-- Top-right overlay: search + events trigger -->
+                                        <!-- Top-right overlay: events trigger only. -->
                                         <HBox fx:id="topRightOverlay" alignment="CENTER_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" pickOnBounds="false" spacing="8.0" StackPane.alignment="TOP_RIGHT">
                                             <StackPane.margin><Insets right="16.0" top="16.0" /></StackPane.margin>
                                             <children>
-                                                <TextField fx:id="searchField" prefHeight="38.0" prefWidth="260.0" promptText="🔍" styleClass="search-field" />
                                                 <Button fx:id="btnEventsToggle" mnemonicParsing="false" onAction="#handleMenuClick" styleClass="btn-outline" text="Events" />
                                             </children>
                                         </HBox>
 
-                                        <!-- Floating bottom-left detail modal (loaded via fx:include)
-                                             Margin is handled by translateX/translateY in the controller
-                                             since StackPane.margin cannot be set on an fx:include root
-                                             that is an AnchorPane in SceneBuilder. -->
                                         <fx:include fx:id="detailModal" source="detail-modal.fxml" StackPane.alignment="BOTTOM_LEFT" />
 
                                     </children>
                                 </StackPane>
 
-                                <!-- Bottom TabPane
-                                     tabClosingPolicy="ALL_TABS" allows dynamically-added
-                                     roster tabs to be closed by the user. The two static
-                                     tabs (Centers Overview, Evacuees) are protected from
-                                     closing in code via tab.setClosable(false). -->
                                 <TabPane fx:id="bottomTabPane" prefHeight="280.0" styleClass="card-container" tabClosingPolicy="ALL_TABS" VBox.vgrow="NEVER">
                                     <tabs>
 
-                                        <!-- Centers Overview tab -->
                                         <Tab fx:id="tabCentersOverview" text="Centers Overview">
                                             <content>
                                                 <VBox>
@@ -126,7 +122,6 @@
                                                             </children>
                                                         </HBox>
 
-                                                        <!-- colCenterId removed per read-only kiosk spec -->
                                                         <TableView fx:id="centerTableView" prefHeight="200.0" VBox.vgrow="ALWAYS">
                                                             <columns>
                                                                 <TableColumn fx:id="colCenterName" prefWidth="220.0" text="CENTER NAME" />
@@ -158,6 +153,12 @@
 
         <!-- Right-edge events drawer (slides in from outside the viewport) -->
         <fx:include fx:id="eventCell" source="event-cell.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+
+        <!-- Search-results dropdown. Anchored to the root AnchorPane so it
+             floats over everything and is never clipped by the header.
+             The controller positions it under the search field at runtime. -->
+        <ListView fx:id="searchResultsList" managed="false" maxHeight="260.0" prefWidth="320.0"
+                  styleClass="search-results-list" visible="false" />
 
     </children>
 </AnchorPane>
