@@ -14,6 +14,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.web.WebView;
+import javafx.stage.Stage;
 import javafx.util.StringConverter; // FIXED IMPORT
 import netscape.javascript.JSObject;
 import java.sql.*;
@@ -81,6 +82,7 @@ public class BrgyDashboardController {
     @FXML private TableColumn<ActivityTimelineItem, String> tableColumnActCenter;
     @FXML private TableColumn<ActivityTimelineItem, String> tableColumnActBy;
 
+
     private final ActivityTimelineDao timelineDao = new ActivityTimelineDao();
     private BrgyMapBridge mapBridge;
     private final Map<Long, HBox> mapCardByCenterId = new HashMap<>();
@@ -143,6 +145,40 @@ public class BrgyDashboardController {
                         System.out.println("[BrgyDashboard] Prefetch progress: " + done + "/" + total);
                     }
                 });
+    }
+
+    @FXML
+    private void handleOpenRequestSupplyModal(javafx.event.ActionEvent event) {
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
+                    getClass().getResource("/com/example/dashboard_barangay/modals/request-supply.fxml")
+            );
+            javafx.scene.Parent root = loader.load();
+
+            javafx.stage.Stage stage = new javafx.stage.Stage();
+            stage.setTitle("Request Supply");
+            stage.initModality(javafx.stage.Modality.APPLICATION_MODAL); // Keeps background unclickable
+
+            // Grab the main dashboard window reference
+            javafx.stage.Window parentWindow = anchorPaneMainRoot.getScene().getWindow();
+            stage.initOwner(parentWindow);
+            stage.setScene(new javafx.scene.Scene(root));
+
+            // Math-centering calculations before showing the view
+            stage.setOnShown(windowEvent -> {
+                stage.setX(parentWindow.getX() + (parentWindow.getWidth() / 2) - (stage.getWidth() / 2));
+                stage.setY(parentWindow.getY() + (parentWindow.getHeight() / 2) - (stage.getHeight() / 2));
+            });
+
+            stage.showAndWait();
+
+            // Optional: Refresh any tables on your dashboard after the modal finishes closing
+            refreshActivityLog();
+
+        } catch (Exception e) {
+            System.err.println("Error launching the Request Supply floating stage: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void loadBarangayCoordinates() {

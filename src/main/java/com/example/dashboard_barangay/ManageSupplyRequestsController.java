@@ -9,6 +9,7 @@ import com.example.model.InventoryItem;
 import com.example.model.SupplyRequest;
 import com.example.model.SupplyRequestStatus;
 import com.example.model.SupplyRequestItem;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -16,6 +17,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 import java.sql.SQLException;
@@ -51,6 +53,10 @@ public class ManageSupplyRequestsController {
 
     @FXML
     public void initialize() {
+        Platform.runLater(() -> {
+            Stage stage = (Stage) modalRoot.getScene().getWindow();
+            com.example.util.SceneHelper.dragWindow(modalRoot, stage, 0);
+        });
         setupTables();
         loadEvacuationCenters();
         loadInventoryItems();
