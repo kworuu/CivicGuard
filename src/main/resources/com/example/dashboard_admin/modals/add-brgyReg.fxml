@@ -78,7 +78,7 @@
                                         <Button focusTraversable="false" mnemonicParsing="false" onAction="#handleBrowsePhoto" prefHeight="40.0" styleClass="btn-outline" text="Browse" />
                                     </children>
                                 </HBox>
-                                <StackPane prefHeight="180.0" style="-fx-border-color: #ddd; -fx-background-color: #f9f9f9; -fx-border-radius: 5; -fx-background-radius: 5;">
+                                <StackPane prefHeight="180.0" style="-fx-border-color: #334155; -fx-background-color: #1e293b; -fx-border-radius: 8; -fx-background-radius: 8;">
                                     <children>
                                         <ImageView fx:id="photoPreview1" fitHeight="170.0" fitWidth="450.0" pickOnBounds="true" preserveRatio="true" />
                                         <Label fx:id="placeholderLabel1" text="No Image Selected" textFill="#aaa" />
