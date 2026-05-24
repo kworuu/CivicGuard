@@ -1,4 +1,4 @@
-package com.example.dashboard_admin;
+package com.example.dashboard_admin.inventory;
 
 import com.example.dao.InventoryItemDao;
 import com.example.dao.TransactionDao;

@@ -1,6 +1,6 @@
-package com.example.dashboard_admin;
+package com.example.dashboard_admin.map;
 
-import com.example.map_logic_v2.BrgyMapHtmlProvider;
+import com.example.map_logic_v2.ExplorerMapHtmlProvider;
 import com.example.map_tiles.TilePrefetchService;
 import com.example.util.DBConnectionManager;
 import com.example.util.SceneHelper;
@@ -11,7 +11,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
@@ -253,7 +252,7 @@ public class MapViewController implements Initializable, com.example.util.Center
         try { tilePort = TilePrefetchService.getInstance().startServer(); } catch (Exception ignored) {}
 
         mapWebView.getEngine().loadContent(
-                BrgyMapHtmlProvider.getCityMapHTML(
+                ExplorerMapHtmlProvider.getCityMapHTML(
                         buildCentersJson(), CEBU_SW_LAT, CEBU_SW_LNG, CEBU_NE_LAT, CEBU_NE_LNG,
                         CEBU_CENTER_LAT, CEBU_CENTER_LNG, CEBU_MAX_ZOOM, tilePort
                 )

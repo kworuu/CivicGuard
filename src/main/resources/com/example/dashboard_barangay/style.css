@@ -227,7 +227,7 @@
     -fx-background-color: transparent;
     -fx-border-color: #e2e8f0;
     -fx-border-radius: 8;
-    -fx-text-fill: white;
+    -fx-text-fill: #0f172a;
     -fx-padding: 8 16;
     -fx-font-size: 12;
     -fx-cursor: hand;
@@ -826,15 +826,16 @@
     -fx-border-color: #475569;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
-    -fx-text-fill: #f8fafc; /* Crisp white text by default */
+    -fx-text-fill: #94a3b8; /* Light, muted text for dark backgrounds */
     -fx-padding: 8 16;
     -fx-font-size: 12;
     -fx-cursor: hand;
 }
 
 .brgy-slate-btn-ghost:hover {
-    -fx-background-color: #334155;
-    -fx-text-fill: #ffffff;
+    -fx-background-color: #ffffff; /* White background on hover */
+    -fx-text-fill: #0f172a; /* Dark text for contrast on hover */
+    -fx-border-color: #ffffff;
 }
 
 .brgy-slate-btn-close {

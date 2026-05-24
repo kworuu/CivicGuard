@@ -54,7 +54,7 @@
                      <VBox.margin>
                         <Insets bottom="5.0" />
                      </VBox.margin></Button>
-                        <Button maxWidth="1.7976931348623157E308" onAction="#handleOpenSupplyRequests" styleClass="brgy-btn-ghost" text="Request Supply" textFill="WHITE" />
+                        <Button maxWidth="1.7976931348623157E308" onAction="#handleOpenSupplyRequests" styleClass="brgy-slate-btn-ghost" text="Request Supply" />
                     </children>
                 </VBox>
 

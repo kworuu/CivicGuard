@@ -31,12 +31,9 @@ module com.example.capstone {
     exports com.example.dashboard_kiosk;
 
     // Authentication package
-    opens com.example.auth to javafx.fxml; // <--- ADDED THIS LINE
+    opens com.example.auth to javafx.fxml;
 
-    // Shared UI logic
-    exports com.example.map_logic;
-    opens com.example.map_logic to javafx.fxml;
-    
+    // Updated map logic package
     exports com.example.map_logic_v2;
     opens com.example.map_logic_v2 to javafx.fxml, jdk.jsobject;
 
@@ -59,4 +56,14 @@ module com.example.capstone {
     opens com.example.dashboard_kiosk.controller to javafx.fxml, javafx.graphics, jdk.jsobject;
     exports com.example.dashboard_kiosk.service;
     opens com.example.dashboard_kiosk.service to javafx.fxml, javafx.graphics;
+    exports com.example.dashboard_barangay.center;
+    opens com.example.dashboard_barangay.center to javafx.fxml;
+    exports com.example.dashboard_barangay.registration;
+    opens com.example.dashboard_barangay.registration to javafx.fxml;
+    exports com.example.dashboard_barangay.inventory;
+    opens com.example.dashboard_barangay.inventory to javafx.fxml;
+    exports com.example.dashboard_admin.map;
+    opens com.example.dashboard_admin.map to javafx.fxml;
+    exports com.example.dashboard_admin.inventory;
+    opens com.example.dashboard_admin.inventory to javafx.fxml;
 }

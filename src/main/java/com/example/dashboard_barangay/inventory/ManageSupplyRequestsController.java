@@ -1,14 +1,13 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.inventory;
 
 import com.example.auth.SessionContext;
 import com.example.dao.EvacuationCenterDao;
 import com.example.dao.InventoryItemDao;
-import com.example.dao.SupplyRequestDao;
 import com.example.model.EvacuationCenter;
 import com.example.model.InventoryItem;
 import com.example.model.SupplyRequest;
-import com.example.model.SupplyRequestStatus;
 import com.example.model.SupplyRequestItem;
+import com.example.service.SupplyRequestService;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -20,6 +19,7 @@ import javafx.util.StringConverter;
 
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 public class ManageSupplyRequestsController {
 
@@ -41,9 +41,12 @@ public class ManageSupplyRequestsController {
     @FXML private TableColumn<SupplyRequest, String> colHistoryCenter;
     @FXML private TableColumn<SupplyRequest, String> colHistoryStatus;
 
+    // --- DAOs for Dropdowns ONLY ---
     private final EvacuationCenterDao centerDao = new EvacuationCenterDao();
     private final InventoryItemDao inventoryDao = new InventoryItemDao();
-    private final SupplyRequestDao requestDao = new SupplyRequestDao();
+
+    // --- STRIKE 4: The Service Layer ---
+    private final SupplyRequestService supplyService = new SupplyRequestService();
 
     private final ObservableList<SupplyRequestItem> stagingItems = FXCollections.observableArrayList();
     private final ObservableList<SupplyRequest> historyItems = FXCollections.observableArrayList();
@@ -82,12 +85,12 @@ public class ManageSupplyRequestsController {
         colHistoryStatus.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().status() != null ? c.getValue().status().displayLabel() : ""));
     }
-    
+
     private void loadEvacuationCenters() {
-         try {
+        try {
             if (SessionContext.current() == null || SessionContext.current().getUser() == null) return;
-            String brgyName = SessionContext.current().getUser().displayName(); 
-            
+            String brgyName = SessionContext.current().getUser().displayName();
+
             comboBoxCenter.setItems(FXCollections.observableArrayList(centerDao.findByBarangay(brgyName)));
             comboBoxCenter.setConverter(new StringConverter<>() {
                 @Override public String toString(EvacuationCenter center) {
@@ -118,7 +121,8 @@ public class ManageSupplyRequestsController {
         if (SessionContext.current() == null || SessionContext.current().getUser() == null) return;
         try {
             String brgyName = SessionContext.current().getUser().displayName();
-            historyItems.setAll(requestDao.getRequestsByBarangay(brgyName));
+            // Delegated to Service
+            historyItems.setAll(supplyService.getHistoryForBarangay(brgyName));
         } catch (SQLException e) {
             System.err.println("Failed to load history: " + e.getMessage());
         }
@@ -162,35 +166,25 @@ public class ManageSupplyRequestsController {
             String brgyName = SessionContext.current().getUser().displayName();
             EvacuationCenter targetCenter = comboBoxCenter.getValue();
             Long targetCenterId = targetCenter != null ? targetCenter.id() : null;
+            String notes = fieldNotes.getText();
 
-            for (SupplyRequestItem stagedItem : stagingItems) {
-
-                SupplyRequest newRequest = new SupplyRequest(
-                        0,
-                        stagedItem.getItemId(),
-                        null,
-                        targetCenterId,
-                        null,
-                        stagedItem.getQuantityRequested(),
-                        SupplyRequestStatus.PENDING,
-                        brgyName,
-                        userId,
-                        fieldNotes.getText(),
-                        null
-                );
-                requestDao.saveRequest(newRequest);
-            }
+            // The controller no longer cares *how* a request is made, it just passes the payload.
+            supplyService.submitRequests(new ArrayList<>(stagingItems), brgyName, userId, targetCenterId, notes);
 
             stagingItems.clear();
             fieldNotes.clear();
             comboBoxCenter.getSelectionModel().clearSelection();
+
+            // Refresh history table
             loadRequestHistory();
-            
+
             Alert alert = new Alert(Alert.AlertType.INFORMATION, "Supply request submitted to LGU successfully!");
             alert.showAndWait();
 
         } catch (SQLException e) {
             e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Failed to submit request: " + e.getMessage());
+            alert.showAndWait();
         }
     }
 

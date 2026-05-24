@@ -106,3 +106,8 @@
 .brgy-slate-input .text-input {
     -fx-prompt-text-fill: #475569;
 }
+
+.browse-btn {
+    -fx-text-fill: #0f172a;
+    -fx-font-weight: bold;
+}

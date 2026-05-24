@@ -1,4 +1,4 @@
-package com.example.dashboard_barangay;
+package com.example.dashboard_barangay.registration;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
