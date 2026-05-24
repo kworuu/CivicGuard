@@ -16,7 +16,7 @@
             managed="false"
             maxWidth="340.0"
             prefWidth="320.0"
-            maxHeight="420.0"
+            maxHeight="440.0"
             styleClass="detail-modal"
             visible="false"
             xmlns="http://javafx.com/javafx/25"
@@ -92,8 +92,14 @@
                                 mnemonicParsing="false"
                                 onAction="#handleViewRoster"
                                 styleClass="btn-primary"
-                                text="Search where I'm assigned to"/>
-
+                                text="Search Where I'm Assigned To"/>
+                        <!-- Opens this center's evacuee roster in the bottom tab pane. -->
+                        <Button fx:id="buttonOpenRoster"
+                                maxWidth="Infinity"
+                                mnemonicParsing="false"
+                                onAction="#handleOpenRoster"
+                                styleClass="btn-primary"
+                                text="View Evacuee Roster"/>
                     </children>
                 </VBox>
             </content>
