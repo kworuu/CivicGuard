@@ -16,7 +16,7 @@
             managed="false"
             maxWidth="340.0"
             prefWidth="320.0"
-            maxHeight="440.0"
+            maxHeight="400.0"
             styleClass="detail-modal"
             visible="false"
             xmlns="http://javafx.com/javafx/25"

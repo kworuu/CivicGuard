@@ -94,9 +94,26 @@ public final class DetailModalController {
         }
         for (String supply : supplies) {
             Label pill = new Label(supply);
-            pill.getStyleClass().add("supply-tag");
+            pill.getStyleClass().addAll("brgy-pill", pillCategory(supply));
             flowPaneOverlayPills.getChildren().add(pill);
         }
+    }
+
+    private String pillCategory(String name) {
+        String lower = name.toLowerCase();
+        if (lower.contains("flashlight"))
+            return "brgy-pill-flashlight";
+        if (lower.contains("blanket"))
+            return "brgy-pill-blankets";
+        if (lower.contains("rice") || lower.contains("pancit") ||
+                lower.contains("sardine") || lower.contains("food") || lower.contains("canton"))
+            return "brgy-pill-food";
+        if (lower.contains("water") || lower.contains("drink"))
+            return "brgy-pill-water";
+        if (lower.contains("hygiene") ||
+                lower.contains("kit") || lower.contains("cloth"))
+            return "brgy-pill-nonfood";
+        return "brgy-pill-other";
     }
 
     @FXML
