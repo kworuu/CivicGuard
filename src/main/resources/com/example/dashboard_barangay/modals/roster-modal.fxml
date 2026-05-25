@@ -38,7 +38,7 @@
         </HBox>
 
         <VBox styleClass="brgy-slate-table-container" VBox.vgrow="ALWAYS">
-            <TableView fx:id="tableRoster" VBox.vgrow="ALWAYS" styleClass="brgy-slate-table">
+            <TableView fx:id="tableRoster" VBox.vgrow="ALWAYS" styleClass="brgy-slate-table" minHeight="200.0" prefHeight="350.0">
                 <columns>
                     <TableColumn fx:id="colName" text="FULL NAME" prefWidth="250"/>
                     <TableColumn fx:id="colStatus" text="STATUS" prefWidth="120"/>
