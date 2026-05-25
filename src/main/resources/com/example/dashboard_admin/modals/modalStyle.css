@@ -1,69 +1,127 @@
-/* DashboardStyle.css */
+/*
+ * modalStyle.css — Admin Dashboard Modals
+ * Dark-slate theme ported from dashboard_barangay/style.css
+ * Palette: #0f172a bg · #94a3b8 muted · #059669 emerald · #f8fafc white
+ */
 
+/* ════════════════════════════════════════════════════════
+   ROOT
+   ════════════════════════════════════════════════════════ */
 .root {
     -fx-font-family: "Segoe UI", sans-serif;
-    -fx-base-color: #f8fafc;
-    -fx-primary-color: #059669; /* Emerald 600 */
-    -fx-dark-color: #0f172a;    /* Slate 900 */
 }
 
-/* Modal and Background */
+/* ════════════════════════════════════════════════════════
+   OVERLAY & CONTAINER
+   ════════════════════════════════════════════════════════ */
 .modal-overlay {
     -fx-background-color: transparent;
 }
 
 .card-container {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 16px;
-    -fx-border-radius: 16px;
-    -fx-border-color: #0f172a;
-    -fx-border-width: 1px;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 30, 0, 0, 15);
+    -fx-background-color: #0f172a;
+    -fx-background-radius: 14;
+    -fx-border-color: #1e293b;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 25, 0, 0, 8);
 }
 
-/* Typography */
+/* ════════════════════════════════════════════════════════
+   TYPOGRAPHY
+   ════════════════════════════════════════════════════════ */
 .modal-title {
-    -fx-text-fill: #0f172a;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: 800;
 }
 
 .modal-description {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 14px;
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 12px;
 }
 
 .field-label {
-    -fx-text-fill: #0f172a;
-    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: 700;
     -fx-font-size: 11px;
-    -fx-opacity: 0.6;
+    -fx-opacity: 1.0;
 }
 
-/* Inputs */
-.search-field, .id-field {
-    -fx-background-color: white;
-    -fx-border-color: #059669;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 10 15 10 15;
-    -fx-text-fill: #0f172a;
+/* ════════════════════════════════════════════════════════
+   SEPARATOR
+   ════════════════════════════════════════════════════════ */
+.separator .line {
+    -fx-border-color: #1e293b;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ════════════════════════════════════════════════════════
+   INPUTS — TextField & ComboBox
+   ════════════════════════════════════════════════════════ */
+.search-field,
+.id-field {
+    -fx-background-color: transparent;
+    -fx-border-color: #94a3b8;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+    -fx-text-fill: #f8fafc;
+    -fx-prompt-text-fill: #475569;
 }
 
 .search-field:focused {
-    -fx-border-color: #059669;
-    -fx-effect: dropshadow(three-pass-box, rgba(5, 150, 105, 0.2), 5, 0, 0, 0);
+    -fx-border-color: #f8fafc;
+    -fx-effect: none;
 }
 
 .id-field {
-    -fx-background-color: #f1f5f9;
-    -fx-font-family: "monospace";
+    -fx-background-color: #1e293b;
+    -fx-font-family: "Consolas", monospace;
 }
 
-/* Buttons */
+/* ComboBox — arrow */
+.search-field .arrow-button {
+    -fx-background-color: transparent;
+}
+.search-field .arrow-button .arrow {
+    -fx-background-color: #94a3b8;
+}
+
+/* ComboBox — selected item label */
+.search-field .list-cell {
+    -fx-text-fill: #f8fafc;
+    -fx-background-color: transparent;
+}
+
+/* ComboBox — dropdown popup */
+.search-field .combo-box-popup .list-view {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+}
+
+.search-field .combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f8fafc;
+    -fx-padding: 8 12;
+}
+
+.search-field .combo-box-popup .list-cell:hover,
+.search-field .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #10b981;
+}
+
+/* ════════════════════════════════════════════════════════
+   BUTTONS
+   ════════════════════════════════════════════════════════ */
 .btn-primary {
     -fx-background-color: #059669;
     -fx-text-fill: white;
     -fx-font-weight: bold;
-    -fx-background-radius: 12px;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-cursor: hand;
 }
 
@@ -75,41 +133,48 @@
     -fx-opacity: 0.5;
 }
 
-.btn-outline {
-    -fx-background-color: transparent;
-    -fx-border-color: #cbd5e1;
-    -fx-border-radius: 12px;
-    -fx-text-fill: #475569;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-.btn-outline:hover {
-    -fx-background-color: #f1f5f9;
-}
-
-/* Back Button Specific Styling */
+/* Ghost buttons (Cancel / Back / Browse / Outline) */
+.btn-outline,
 .btn-back {
     -fx-background-color: transparent;
-    -fx-border-color: #e2e8f0; /* Softer slate than btn-outline */
-    -fx-border-radius: 12px;
-    -fx-background-radius: 12px;
-    -fx-text-fill: #64748b;    /* Muted text color */
+    -fx-border-color: #475569;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #94a3b8;
     -fx-font-weight: bold;
     -fx-cursor: hand;
-    -fx-transition: all 0.2s;
 }
 
+.btn-outline:hover,
 .btn-back:hover {
-    -fx-background-color: #f8fafc;
-    -fx-border-color: #cbd5e1;
-    -fx-text-fill: #0f172a;    /* Darkens text on hover to show focus */
+    -fx-background-color: #059669;
+    -fx-border-color: #059669;
+    -fx-text-fill: white;
 }
 
 .btn-back:pressed {
-    -fx-background-color: #f1f5f9;
-    -fx-scale-x: 0.98;         /* Subtle "click" shrink effect */
+    -fx-scale-x: 0.98;
     -fx-scale-y: 0.98;
 }
 
+/* Browse button (file picker row) */
+.browse-btn {
+    -fx-text-fill: #f8fafc;
+    -fx-font-weight: bold;
+}
 
+/* ════════════════════════════════════════════════════════
+   BRGY MODAL EXTRAS (used by barangay modals via this sheet)
+   ════════════════════════════════════════════════════════ */
+.brgy-slate-modal {
+    -fx-overflow: hidden;
+}
+
+.brgy-slate-modal .brgy-overlay-img {
+    -fx-background-radius: 14 14 0 0;
+    -fx-border-radius: 14 14 0 0;
+}
+
+.brgy-slate-input .text-input {
+    -fx-prompt-text-fill: #475569;
+}
