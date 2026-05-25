@@ -24,11 +24,14 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.web.WebView;
 import javafx.util.Duration;
 import netscape.javascript.JSObject;
+
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public final class KioskDashboardController implements DashboardViewObserver {
 
@@ -52,12 +55,13 @@ public final class KioskDashboardController implements DashboardViewObserver {
     @FXML private TableColumn<EvacuationSite, String> colCenterCreatedAt;
 
     // ─── Header controls ───────────────────────────────────────────────────
-
-    @FXML private HBox      topRightOverlay;
-    @FXML private TextField searchField;
-    @FXML private Button    btnBarangayLogin;
-    @FXML private Button    btnAdminLogin;
-    @FXML private Button    btnEventsToggle;
+    @FXML private HBox               topRightOverlay;
+    @FXML private TextField          searchField;
+    @FXML private ListView<String>   searchResultsList;
+    @FXML private Button             btnBarangayLogin;
+    @FXML private Button             btnAdminLogin;
+    @FXML private Button             btnEventsToggle;
+    @FXML private AnchorPane         rootPane;
 
     // ─── Embedded controllers (via <fx:include>) ───────────────────────────
     @FXML private EventCellController eventCellController;
@@ -70,13 +74,10 @@ public final class KioskDashboardController implements DashboardViewObserver {
     private String      selectedCenterId;
     private SessionMode sessionMode = new PublicSessionMode();
 
-    // Strongly typed to prevent JavaFX garbage collecting the JS bridge
-    private KioskMapBridge mapBridge;
-    private RosterTabHelper rosterTabHelper;
+    private KioskMapBridge   mapBridge;
 
-    // ─── Map state ─────────────────────────────────────────────────────────
-    private boolean mapInitialized = false; // True after WebView's SUCCEEDED state
-    private boolean mapContentLoaded = false; // True after loadMapWithData() is called
+    private boolean mapInitialized   = false;
+    private boolean mapContentLoaded = false;
 
     // ─── Lifecycle ─────────────────────────────────────────────────────────
     @FXML
@@ -85,10 +86,10 @@ public final class KioskDashboardController implements DashboardViewObserver {
         configureSearch();
         applySessionMode();
         registerObservers();
-        setupMapShell(); // Prepare WebView, but don't load content yet
+        setupMapShell();
         wireEventDrawer();
         wireDetailModal();
-        KioskDataSubject.getInstance().refreshAll(); // Triggers onCentersRefreshed, which will now load the map
+        KioskDataSubject.getInstance().refreshAll();
     }
 
     public void setSessionMode(SessionMode mode) {
@@ -104,21 +105,148 @@ public final class KioskDashboardController implements DashboardViewObserver {
         bindStringColumn(colCenterBarangay,  EvacuationSite::barangay);
         bindStringColumn(colCenterStatus,    EvacuationSite::status);
         bindStringColumn(colCenterCreatedAt, EvacuationSite::createdAt);
-        if (centerTableView != null) centerTableView.setItems(centerData);
+        if (centerTableView != null) {
+            centerTableView.setItems(centerData);
+
+            // Clicking a table row opens that center's detail modal and
+            // highlights its map marker (issue #2).
+            centerTableView.getSelectionModel().selectedItemProperty()
+                    .addListener((obs, oldSel, newSel) -> {
+                        if (newSel != null) {
+                            triggerMapMarkerHighlight(newSel.id());
+                            showDetailModal(newSel);
+                        }
+                    });
+        }
     }
 
+    /**
+     * Wires the centers-table filter and the floating search dropdown.
+     * Typing filters the bottom table AND populates a dropdown of matching
+     * center names; picking one focuses the map and opens the detail modal.
+     */
     private void configureSearch() {
-        if (searchField == null || centerTableView == null) return;
-        SearchTableUtility.setupSearch(
-                searchField, centerTableView, centerData,
-                (site, query) -> {
-                    if (query == null || query.isBlank()) return true;
-                    String q = query.toLowerCase();
-                    return matches(site.title(),    q)
-                            || matches(site.address(),  q)
-                            || matches(site.barangay(), q);
+        if (searchField == null) return;
+
+        if (centerTableView != null) {
+            SearchTableUtility.setupSearch(
+                    searchField, centerTableView, centerData,
+                    (site, query) -> {
+                        if (query == null || query.isBlank()) return true;
+                        String q = query.toLowerCase();
+                        return matches(site.title(),    q)
+                                || matches(site.address(),  q)
+                                || matches(site.barangay(), q);
+                    }
+            );
+        }
+
+        if (searchResultsList != null) {
+            searchField.textProperty().addListener(
+                    (obs, oldVal, newVal) -> updateSearchDropdown(newVal));
+
+            searchResultsList.setOnMouseClicked(e -> {
+                String picked = searchResultsList.getSelectionModel().getSelectedItem();
+                if (picked != null) selectCenterByName(picked);
+            });
+
+            // Hide the dropdown when focus leaves the search field. The hide
+            // is deferred so a click landing on a dropdown item is processed
+            // before the list is removed.
+            searchField.focusedProperty().addListener((obs, was, isNow) -> {
+                if (!isNow) {
+                    Platform.runLater(() -> {
+                        if (searchResultsList != null
+                                && !searchResultsList.isFocused()
+                                && !searchResultsList.isHover()) {
+                            hideSearchDropdown();
+                        }
+                    });
+                } else {
+                    updateSearchDropdown(searchField.getText());
                 }
-        );
+            });
+        }
+    }
+
+    /**
+     * Places the dropdown ListView directly under the search field. The
+     * ListView lives on the root AnchorPane so it is never clipped by the
+     * header; its position is computed from the field's scene coordinates.
+     */
+    private void positionSearchDropdown() {
+        if (searchResultsList == null || searchField == null || rootPane == null) return;
+        javafx.geometry.Bounds fieldInRoot =
+                rootPane.sceneToLocal(searchField.localToScene(searchField.getBoundsInLocal()));
+        AnchorPane.setLeftAnchor(searchResultsList, fieldInRoot.getMinX());
+        AnchorPane.setTopAnchor(searchResultsList, fieldInRoot.getMaxY() + 4.0);
+        searchResultsList.setPrefWidth(Math.max(220.0, fieldInRoot.getWidth()));
+    }
+
+    private void updateSearchDropdown(String query) {
+        if (searchResultsList == null) return;
+
+        if (query == null || query.isBlank()) {
+            hideSearchDropdown();
+            return;
+        }
+        String q = query.toLowerCase();
+        List<String> matches = centerData.stream()
+                .filter(s -> matches(s.title(), q)
+                        || matches(s.address(), q)
+                        || matches(s.barangay(), q))
+                .map(EvacuationSite::title)
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .limit(8)
+                .collect(Collectors.toList());
+
+        if (matches.isEmpty()) {
+            hideSearchDropdown();
+            return;
+        }
+        searchResultsList.setItems(FXCollections.observableArrayList(matches));
+        // Size the list to its content (up to maxHeight) so it never shows
+        // empty rows and never gets cut to the field's height.
+        searchResultsList.setPrefHeight(Math.min(260.0, matches.size() * 34.0 + 4.0));
+        positionSearchDropdown();
+        searchResultsList.setVisible(true);
+        searchResultsList.setManaged(true);
+        searchResultsList.toFront();
+    }
+
+    private void hideSearchDropdown() {
+        if (searchResultsList == null) return;
+        searchResultsList.setVisible(false);
+        searchResultsList.setManaged(false);
+    }
+
+    /** Resolves a center by display name, then focuses map + opens modal. */
+    private void selectCenterByName(String name) {
+        centerData.stream()
+                .filter(s -> s.title() != null && s.title().equalsIgnoreCase(name))
+                .findFirst()
+                .ifPresent(site -> {
+                    hideSearchDropdown();
+                    triggerMapMarkerHighlight(site.id());
+                    showDetailModal(site);
+                });
+    }
+
+    /**
+     * Called by the detail modal's "Search where I'm assigned to" action.
+     * Pre-fills the search field with the center name so the dropdown and
+     * the bottom centers table both filter to that center.
+     */
+    private void focusSearchOnCenter(EvacuationSite site) {
+        if (site == null || searchField == null) return;
+        searchField.setText(site.title());
+        searchField.requestFocus();
+        searchField.positionCaret(searchField.getText().length());
+        updateSearchDropdown(site.title());
+        if (bottomTabPane != null && tabCentersOverview != null) {
+            bottomTabPane.getSelectionModel().select(tabCentersOverview);
+        }
     }
 
     private void applySessionMode() {
@@ -135,8 +263,6 @@ public final class KioskDashboardController implements DashboardViewObserver {
     private void wireEventDrawer() {
         if (eventCellController == null) return;
         eventCellController.setOnEventSelected(this::focusCenterOnMap);
-        
-        // Let the eventCellController know what happens when it closes via its own 'X' button
         eventCellController.setOnToggleComplete(() -> {
             if (topRightOverlay != null) {
                 TranslateTransition transition = new TranslateTransition(
@@ -148,14 +274,12 @@ public final class KioskDashboardController implements DashboardViewObserver {
     }
 
     private void wireDetailModal() {
-        rosterTabHelper = new RosterTabHelper(bottomTabPane, evacueeData);
-        rosterTabHelper.initialize(tabCentersOverview, null);
         if (detailModal != null) {
             detailModal.setTranslateX(16.0);
             detailModal.setTranslateY(-16.0);
         }
         if (detailModalController != null) {
-            detailModalController.setOnViewRoster(this::openRosterTab);
+            detailModalController.setOnSearchAssigned(this::focusSearchOnCenter);
         }
     }
 
@@ -164,12 +288,10 @@ public final class KioskDashboardController implements DashboardViewObserver {
     public void onCentersRefreshed(List<EvacuationSite> centers) {
         centerData.setAll(centers);
 
-        // --- FIX: Load map with data on first refresh, like the admin panel does ---
         if (!mapContentLoaded && !centers.isEmpty()) {
             loadMapWithData(centers);
             mapContentLoaded = true;
         } else if (mapContentLoaded) {
-            // For subsequent updates, use the more efficient JS bridge
             pushMarkersToMap(centers);
         }
     }
@@ -181,9 +303,10 @@ public final class KioskDashboardController implements DashboardViewObserver {
 
     @Override
     public void onCenterEventReceived(CenterEvent event) {
+        // Detail modal no longer auto-opens a roster tab on a center event.
         if (selectedCenterId != null
                 && String.valueOf(event.centerId()).equals(selectedCenterId)) {
-            findCenterById(selectedCenterId).ifPresent(this::openRosterTab);
+            findCenterById(selectedCenterId).ifPresent(this::showDetailModal);
         }
     }
 
@@ -192,7 +315,6 @@ public final class KioskDashboardController implements DashboardViewObserver {
         if (eventCellController != null) {
             boolean opening = !eventCellController.isDrawerOpen();
             eventCellController.toggleDrawer();
-            
             if (topRightOverlay != null) {
                 TranslateTransition transition = new TranslateTransition(
                         Duration.millis(EventCellController.SLIDE_DURATION_MS), topRightOverlay);
@@ -207,19 +329,12 @@ public final class KioskDashboardController implements DashboardViewObserver {
 
     // ─── Detail modal ──────────────────────────────────────────────────────
     private void showDetailModal(EvacuationSite site) {
-        if (detailModalController == null) return;
+        if (detailModalController == null || site == null) return;
         selectedCenterId = site.id();
         detailModalController.show(site);
     }
 
-    private void openRosterTab(EvacuationSite site) {
-        if (rosterTabHelper == null) return;
-        rosterTabHelper.openRosterTab(site);
-    }
-
     // ─── Map ───────────────────────────────────────────────────────────────
-
-    /** Prepares the WebView component but does not load any HTML content. */
     private void setupMapShell() {
         if (miniMapWebView == null) return;
 
@@ -228,7 +343,6 @@ public final class KioskDashboardController implements DashboardViewObserver {
         miniMapWebView.getEngine().setOnAlert(evt ->
                 System.out.println(KioskConstants.LOG_MAP_DEBUG + evt.getData()));
 
-        // CRITICAL FIX: JavaFX WebView missing mouse-up bug.
         miniMapWebView.setOnMouseExited(e -> {
             try {
                 miniMapWebView.getEngine().executeScript(
@@ -240,10 +354,6 @@ public final class KioskDashboardController implements DashboardViewObserver {
         });
     }
 
-    /**
-     * Loads the map's HTML content, injecting the provided center data from the start.
-     * This is called by the observer once data is available.
-     */
     private void loadMapWithData(List<EvacuationSite> centers) {
         if (miniMapWebView == null) return;
 
@@ -256,7 +366,6 @@ public final class KioskDashboardController implements DashboardViewObserver {
 
         int tilePort = startTileServerSafely();
 
-        // Use the same city-wide boundaries as the admin panel for consistency
         double swLat = 10.250429;
         double swLng = 123.864302;
         double neLat = 10.503349;
@@ -296,10 +405,8 @@ public final class KioskDashboardController implements DashboardViewObserver {
         }
     }
 
-    /** Executes window.updateMarkers(...) in the live page for subsequent data refreshes. */
     private void pushMarkersToMap(List<EvacuationSite> centers) {
-        if (!mapInitialized) return; // Guard against calls before the map is ready
-
+        if (!mapInitialized) return;
         String json   = buildCentersJson(centers);
         String script = "if(window.updateMarkers) window.updateMarkers(" + json + ");";
         Platform.runLater(() -> {
@@ -313,7 +420,16 @@ public final class KioskDashboardController implements DashboardViewObserver {
 
     private void focusCenterOnMap(String centerId) {
         triggerMapMarkerHighlight(centerId);
-        findCenterById(centerId).ifPresent(this::showDetailModal);
+        findCenterById(centerId).ifPresentOrElse(
+                this::showDetailModal,
+                () -> {
+                    // No match: clear the modal instead of leaving the
+                    // previously shown center visible.
+                    System.err.println(KioskConstants.LOG_PREFIX
+                            + "focusCenterOnMap: no center for id=" + centerId);
+                    if (detailModalController != null) detailModalController.hide();
+                    selectedCenterId = null;
+                });
     }
 
     private void triggerMapMarkerHighlight(String centerId) {
@@ -324,23 +440,59 @@ public final class KioskDashboardController implements DashboardViewObserver {
         } catch (Exception ignored) { }
     }
 
+    /**
+     * Looks a center up by id. The id is normalised first because the
+     * JavaFX WebView bridge can stringify a numeric marker id as "5.0"
+     * (or with surrounding whitespace) while EvacuationSite stores "5".
+     * Without this normalisation the lookup silently fails and the
+     * previously shown modal stays on screen — the "Bulacao always shows"
+     * symptom.
+     */
     private Optional<EvacuationSite> findCenterById(String centerId) {
+        String target = normalizeId(centerId);
+        if (target.isEmpty()) return Optional.empty();
         return centerData.stream()
-                .filter(s -> s.id().equals(centerId))
+                .filter(s -> normalizeId(s.id()).equals(target))
                 .findFirst();
     }
 
+    /** Trims whitespace and strips a trailing ".0" from numeric ids. */
+    private static String normalizeId(String id) {
+        if (id == null) return "";
+        String t = id.trim();
+        if (t.endsWith(".0")) t = t.substring(0, t.length() - 2);
+        return t;
+    }
+
+    /**
+     * Builds the marker JSON for the map. Only ACTIVE centers are included,
+     * so inactive centers produce no marker and stay off the map (issue #2).
+     * A center is active when it has a real event label (not the
+     * "No active event" placeholder). Centers with invalid coordinates are
+     * also skipped. The full center list (active + inactive) is still shown
+     * in the events drawer and the bottom table.
+     */
     private static String buildCentersJson(List<EvacuationSite> centers) {
         StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < centers.size(); i++) {
-            EvacuationSite c = centers.get(i);
-            if (c.latitude() == 0.0 || c.longitude() == 0.0) continue; // Skip invalid locations
-            if (i > 0) sb.append(',');
+        boolean first = true;
+        for (EvacuationSite c : centers) {
+            if (!isActive(c)) continue;                         // hide inactive
+            if (c.latitude() == 0.0 || c.longitude() == 0.0) continue;
+            if (!first) sb.append(',');
+            first = false;
             sb.append(String.format(
-                    "{\"id\":\"%s\",\"name\":\"%s\",\"lat\":%s,\"lng\":%s,\"focal\":%b}",
-                    escape(c.id()), escape(c.title()), c.latitude(), c.longitude(), false));
+                    "{\"id\":\"%s\",\"name\":\"%s\",\"lat\":%s,\"lng\":%s}",
+                    escape(c.id()), escape(c.title()),
+                    c.latitude(), c.longitude()));
         }
         return sb.append(']').toString();
+    }
+
+    private static boolean isActive(EvacuationSite c) {
+        String label = c.eventLabel();
+        return label != null
+                && !label.isBlank()
+                && !"No active event".equalsIgnoreCase(label.trim());
     }
 
     private static String escape(String s) {
@@ -365,11 +517,19 @@ public final class KioskDashboardController implements DashboardViewObserver {
         public KioskMapBridge(KioskDashboardController controller) {
             this.controller = controller;
         }
+        /**
+         * Invoked by the map JS with the clicked marker's id. The id is
+         * forwarded as-is; the controller resolves it against centerData.
+         * If every marker opens the same center, the JS layer is passing a
+         * constant id — verify the marker's data-id wiring in
+         * ExplorerMapHtmlProvider.getCityMapHTML.
+         */
         public void onMarkerClick(String centerId) {
-            Platform.runLater(() -> controller.focusCenterOnMap(centerId));
+            if (centerId == null) return;
+            Platform.runLater(() -> controller.focusCenterOnMap(centerId.trim()));
         }
         public void toggleHomeButton(boolean show) {
-            // Intentionally empty for kiosk — prevents JS errors
+            // Intentionally empty for kiosk — prevents JS errors.
         }
     }
 }
