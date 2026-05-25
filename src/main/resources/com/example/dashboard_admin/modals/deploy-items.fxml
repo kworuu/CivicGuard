@@ -28,7 +28,7 @@
          <children>
             <VBox spacing="5" GridPane.columnSpan="2">
                <Label styleClass="field-label" text="ITEM NAME" />
-               <TextField fx:id="itemNameField" editable="false" promptText="e.g. Rice (5kg sack)" style="-fx-background-color: #d1fae5; -fx-border-color: #059669;">
+               <TextField fx:id="itemNameField" editable="false" promptText="e.g. Rice (5kg sack)" style="-fx-border-color: #059669;">
                   <styleClass>
                      <String fx:value="search-field" />
                      <String fx:value="search-field-highleted" />
@@ -37,7 +37,7 @@
 
             <VBox spacing="5" GridPane.rowIndex="1">
                <Label styleClass="field-label" text="BARANGAY" />
-               <TextField fx:id="brgyField" editable="false" promptText="Brgy.lahug" style="-fx-background-color: #d1fae5; -fx-border-color: #059669;">
+               <TextField fx:id="brgyField" editable="false" promptText="Brgy. Lahug" style="-fx-border-color: #059669;">
                   <styleClass>
                      <String fx:value="search-field" />
                      <String fx:value="search-field-highleted" />
@@ -50,8 +50,8 @@
             </VBox>
             <VBox prefHeight="56.0" prefWidth="381.0" spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="2">
                <children>
-                  <Label styleClass="field-label" text="DEPLOY BY" />
-                  <TextField fx:id="deployField" promptText="e.g. 0 or 500" styleClass="search-field" />
+                  <Label styleClass="field-label" text="DEPLOYED BY" />
+                  <TextField fx:id="deployField" promptText="e.g. Juan Karlos" styleClass="search-field" />
                </children>
             </VBox>
 
