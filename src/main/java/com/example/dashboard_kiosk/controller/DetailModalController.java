@@ -30,25 +30,19 @@ public final class DetailModalController {
     @FXML private FlowPane   flowPaneOverlayPills;
     @FXML private Label      labelOverlayEvent;
     @FXML private Label      labelOverlayTimestamp;
-    @FXML private Button     buttonViewRoster;
     @FXML private Button     buttonOverlayClose;
+    @FXML private Button buttonOpenRoster;
 
     private EvacuationSite currentSite;
 
     /** Invoked when the user taps "Search where I'm assigned to". */
-    private Consumer<EvacuationSite> onSearchAssigned;
+    private Consumer<EvacuationSite> onOpenRoster;
 
     public AnchorPane getRoot() { return modalRoot; }
 
-    /** Kept name for wiring compatibility; now drives the search action. */
-    public void setOnViewRoster(Consumer<EvacuationSite> handler) {
-        this.onSearchAssigned = handler;
+    public void setOnOpenRoster(Consumer<EvacuationSite> handler) {
+        this.onOpenRoster = handler;
     }
-
-    public void setOnSearchAssigned(Consumer<EvacuationSite> handler) {
-        this.onSearchAssigned = handler;
-    }
-
     public void show(EvacuationSite site) {
         if (site == null) return;
         this.currentSite = site;
@@ -89,13 +83,6 @@ public final class DetailModalController {
         hide();
     }
 
-    @FXML
-    private void handleViewRoster() {
-        if (onSearchAssigned != null && currentSite != null) {
-            onSearchAssigned.accept(currentSite);
-        }
-    }
-
     private void renderSupplies(List<String> supplies) {
         if (flowPaneOverlayPills == null) return;
         flowPaneOverlayPills.getChildren().clear();
@@ -107,8 +94,32 @@ public final class DetailModalController {
         }
         for (String supply : supplies) {
             Label pill = new Label(supply);
-            pill.getStyleClass().add("supply-tag");
+            pill.getStyleClass().addAll("brgy-pill", pillCategory(supply));
             flowPaneOverlayPills.getChildren().add(pill);
+        }
+    }
+
+    private String pillCategory(String name) {
+        String lower = name.toLowerCase();
+        if (lower.contains("flashlight"))
+            return "brgy-pill-flashlight";
+        if (lower.contains("blanket"))
+            return "brgy-pill-blankets";
+        if (lower.contains("rice") || lower.contains("pancit") ||
+                lower.contains("sardine") || lower.contains("food") || lower.contains("canton"))
+            return "brgy-pill-food";
+        if (lower.contains("water") || lower.contains("drink"))
+            return "brgy-pill-water";
+        if (lower.contains("hygiene") ||
+                lower.contains("kit") || lower.contains("cloth"))
+            return "brgy-pill-nonfood";
+        return "brgy-pill-other";
+    }
+
+    @FXML
+    private void handleOpenRoster() {
+        if (onOpenRoster != null && currentSite != null) {
+            onOpenRoster.accept(currentSite);
         }
     }
 }

@@ -98,13 +98,26 @@ public final class RosterTabHelper {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("No evacuees registered for this center."));
 
-        FilteredList<EvacueeRecord> filteredData = new FilteredList<>(allEvacuees, e -> e.getAssignedCenter().equals(site.title()));
+        table.setMinHeight(200.0);
+        table.setPrefHeight(400.0);
+// Matches against either the ID or the Title to be absolutely safe
+        FilteredList<EvacueeRecord> filteredData = new FilteredList<>(allEvacuees, e ->
+                e.getAssignedCenter() != null &&
+                        (e.getAssignedCenter().equals(site.id()) || e.getAssignedCenter().equals(site.title()))
+        );
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> {
             filteredData.setPredicate(e -> {
-                if (!e.getAssignedCenter().equals(site.title())) return false;
+                // 1. Verify the evacuee belongs to this specific center tab
+                boolean matchesCenter = e.getAssignedCenter() != null &&
+                        (e.getAssignedCenter().equals(site.id()) || e.getAssignedCenter().equals(site.title()));
+
+                if (!matchesCenter) return false;
+
+                // 2. If search is empty, show everyone in this center
                 if (newVal == null || newVal.isBlank()) return true;
 
+                // 3. Apply the search query
                 String q = newVal.toLowerCase();
                 return (e.getFullName() != null && e.getFullName().toLowerCase().contains(q)) ||
                         (e.getStatus() != null && e.getStatus().toLowerCase().contains(q));

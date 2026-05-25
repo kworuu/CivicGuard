@@ -107,18 +107,28 @@ public class ExplorerMapHtmlProvider {
                 };
 
                 function makeIcon(c, zoomLevel) {
-                    if (zoomLevel < 15) {
-                        return L.divIcon({
-                            className: '',
-                            html: '<div style="width:12px;height:12px;background:#10b981;border-radius:50%;border:2px solid white;box-shadow:0 0 4px rgba(0,0,0,0.5)"></div>',
-                            iconSize: [12, 12],
-                            iconAnchor: [6, 6]
-                        });
+                        var pinColor   = '#10b981';
+                        var pulseShow  = (c.active !== false);
+            
+                        if (zoomLevel < 15) {
+                            return L.divIcon({
+                                className: '',
+                                html: '<div style="width:12px;height:12px;background:' + pinColor +
+                                      ';border-radius:50%;border:2px solid white;box-shadow:0 0 4px rgba(0,0,0,0.5)"></div>',
+                                iconSize: [12, 12],
+                                iconAnchor: [6, 6]
+                            });
+                        }
+                        var pulseHtml = pulseShow
+                            ? '<div class="pulse" style="background:' + pinColor + '"></div>'
+                            : '';
+                        var svgIcon = '<div class="pin-container">' + pulseHtml +
+                            '<svg class="custom-pin" style="color:' + pinColor + '" viewBox="0 0 24 36" xmlns="http://www.w3.org/2000/svg">' +
+                            '<path d="M12 0C5.373 0 0 5.373 0 12c0 8.438 11.125 23.336 11.535 23.893a.596.596 0 0 0 .93 0C12.875 35.336 24 20.438 24 12c0-6.627-5.373-12-12-12z" fill="currentColor"/>' +
+                            '<path d="M12 5L7 9v6h3v-4h4v4h3V9l-5-4z" fill="#ffffff"/></svg></div>';
+                        var html = '<div class="marker-wrap"><div id="pin-' + c.id + '">' + svgIcon + '</div></div>';
+                        return L.divIcon({ className: 'custom-icon', html: html, iconSize: [140, 60], iconAnchor: [70, 36] });
                     }
-                    var svgIcon = '<div class="pin-container"><div class="pulse"></div><svg class="custom-pin" viewBox="0 0 24 36" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.373 0 0 5.373 0 12c0 8.438 11.125 23.336 11.535 23.893a.596.596 0 0 0 .93 0C12.875 35.336 24 20.438 24 12c0-6.627-5.373-12-12-12z" fill="currentColor"/><path d="M12 5L7 9v6h3v-4h4v4h3V9l-5-4z" fill="#ffffff"/></svg></div>';
-                    var html = '<div class="marker-wrap"><div id="pin-' + c.id + '">' + svgIcon + '</div></div>';
-                    return L.divIcon({ className: 'custom-icon', html: html, iconSize: [140, 60], iconAnchor: [70, 36] });
-                }
 
                 setTimeout(function () {
                     __MAP_INITIALIZATION_SCRIPT__

@@ -79,6 +79,8 @@ public final class KioskDashboardController implements DashboardViewObserver {
     private boolean mapInitialized   = false;
     private boolean mapContentLoaded = false;
 
+    private RosterTabHelper rosterTabHelper;
+
     // ─── Lifecycle ─────────────────────────────────────────────────────────
     @FXML
     public void initialize() {
@@ -274,12 +276,16 @@ public final class KioskDashboardController implements DashboardViewObserver {
     }
 
     private void wireDetailModal() {
+        rosterTabHelper = new RosterTabHelper(bottomTabPane, evacueeData);
+        rosterTabHelper.initialize(tabCentersOverview, null);
+
         if (detailModal != null) {
             detailModal.setTranslateX(16.0);
             detailModal.setTranslateY(-16.0);
         }
         if (detailModalController != null) {
-            detailModalController.setOnSearchAssigned(this::focusSearchOnCenter);
+            // No-op: setOnSearchAssigned was removed.
+            detailModalController.setOnOpenRoster(this::openRosterForCenter);
         }
     }
 
@@ -476,14 +482,13 @@ public final class KioskDashboardController implements DashboardViewObserver {
         StringBuilder sb = new StringBuilder("[");
         boolean first = true;
         for (EvacuationSite c : centers) {
-            if (!isActive(c)) continue;                         // hide inactive
-            if (c.latitude() == 0.0 || c.longitude() == 0.0) continue;
+            if (c.latitude() == 0.0 || c.longitude() == 0.0) continue;   // skip invalid coords only
             if (!first) sb.append(',');
             first = false;
             sb.append(String.format(
-                    "{\"id\":\"%s\",\"name\":\"%s\",\"lat\":%s,\"lng\":%s}",
+                    "{\"id\":\"%s\",\"name\":\"%s\",\"lat\":%s,\"lng\":%s,\"active\":%b}",
                     escape(c.id()), escape(c.title()),
-                    c.latitude(), c.longitude()));
+                    c.latitude(), c.longitude(), isActive(c)));
         }
         return sb.append(']').toString();
     }
@@ -530,6 +535,14 @@ public final class KioskDashboardController implements DashboardViewObserver {
         }
         public void toggleHomeButton(boolean show) {
             // Intentionally empty for kiosk — prevents JS errors.
+        }
+    }
+    /** Opens (or focuses) an evacuee roster tab for the given center. */
+    private void openRosterForCenter(EvacuationSite site) {
+        if (site == null || rosterTabHelper == null) return;
+        rosterTabHelper.openRosterTab(site);
+        if (bottomTabPane != null) {
+            bottomTabPane.getSelectionModel().selectLast();
         }
     }
 }

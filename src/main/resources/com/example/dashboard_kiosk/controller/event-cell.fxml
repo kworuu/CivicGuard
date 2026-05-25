@@ -20,7 +20,7 @@
                 <Insets bottom="14.0" left="18.0" right="12.0" top="14.0" />
             </padding>
             <children>
-                <Label styleClass="kiosk-event-title" text="Events" />
+                <Label styleClass="kiosk-event-title" text="Recent Events" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnCloseDrawer" mnemonicParsing="false" onAction="#handleClose" styleClass="btn-modal-close" text="✕" />
             </children>

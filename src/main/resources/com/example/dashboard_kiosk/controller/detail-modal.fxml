@@ -16,7 +16,7 @@
             managed="false"
             maxWidth="340.0"
             prefWidth="320.0"
-            maxHeight="420.0"
+            maxHeight="400.0"
             styleClass="detail-modal"
             visible="false"
             xmlns="http://javafx.com/javafx/25"
@@ -85,15 +85,13 @@
                                styleClass="detail-meta"
                                text="Updated: —"/>
 
-                        <!-- Replaces "View Evacuee Roster": jumps to the
-                             centers search pre-filled with this center. -->
-                        <Button fx:id="buttonViewRoster"
+                        <!-- Opens this center's evacuee roster in the bottom tab pane. -->
+                        <Button fx:id="buttonOpenRoster"
                                 maxWidth="Infinity"
                                 mnemonicParsing="false"
-                                onAction="#handleViewRoster"
+                                onAction="#handleOpenRoster"
                                 styleClass="btn-primary"
-                                text="Search where I'm assigned to"/>
-
+                                text="View Evacuee Roster"/>
                     </children>
                 </VBox>
             </content>
