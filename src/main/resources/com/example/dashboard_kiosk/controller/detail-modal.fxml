@@ -85,14 +85,6 @@
                                styleClass="detail-meta"
                                text="Updated: —"/>
 
-                        <!-- Replaces "View Evacuee Roster": jumps to the
-                             centers search pre-filled with this center. -->
-                        <Button fx:id="buttonViewRoster"
-                                maxWidth="Infinity"
-                                mnemonicParsing="false"
-                                onAction="#handleViewRoster"
-                                styleClass="btn-primary"
-                                text="Search Where I'm Assigned To"/>
                         <!-- Opens this center's evacuee roster in the bottom tab pane. -->
                         <Button fx:id="buttonOpenRoster"
                                 maxWidth="Infinity"

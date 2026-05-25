@@ -30,28 +30,15 @@ public final class DetailModalController {
     @FXML private FlowPane   flowPaneOverlayPills;
     @FXML private Label      labelOverlayEvent;
     @FXML private Label      labelOverlayTimestamp;
-    @FXML private Button     buttonViewRoster;
     @FXML private Button     buttonOverlayClose;
     @FXML private Button buttonOpenRoster;
 
     private EvacuationSite currentSite;
 
     /** Invoked when the user taps "Search where I'm assigned to". */
-    private Consumer<EvacuationSite> onSearchAssigned;
     private Consumer<EvacuationSite> onOpenRoster;
 
     public AnchorPane getRoot() { return modalRoot; }
-
-    /** Kept name for wiring compatibility; now drives the search action. */
-    public void setOnViewRoster(Consumer<EvacuationSite> handler) {
-
-        this.onSearchAssigned = handler;
-    }
-
-    public void setOnSearchAssigned(Consumer<EvacuationSite> handler) {
-
-        this.onSearchAssigned = handler;
-    }
 
     public void setOnOpenRoster(Consumer<EvacuationSite> handler) {
         this.onOpenRoster = handler;
@@ -94,13 +81,6 @@ public final class DetailModalController {
     @FXML
     private void handleClose() {
         hide();
-    }
-
-    @FXML
-    private void handleViewRoster() {
-        if (onSearchAssigned != null && currentSite != null) {
-            onSearchAssigned.accept(currentSite);
-        }
     }
 
     private void renderSupplies(List<String> supplies) {

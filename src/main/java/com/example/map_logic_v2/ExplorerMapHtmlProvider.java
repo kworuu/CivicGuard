@@ -107,9 +107,8 @@ public class ExplorerMapHtmlProvider {
                 };
 
                 function makeIcon(c, zoomLevel) {
-                        var isActive = (c.active !== false);          // default true when flag absent
-                        var pinColor   = isActive ? '#10b981' : '#ef4444';
-                        var pulseShow  = isActive;                    // only active pins pulse
+                        var pinColor   = '#10b981';
+                        var pulseShow  = (c.active !== false);
             
                         if (zoomLevel < 15) {
                             return L.divIcon({

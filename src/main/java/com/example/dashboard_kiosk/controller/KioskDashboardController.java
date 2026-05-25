@@ -284,7 +284,7 @@ public final class KioskDashboardController implements DashboardViewObserver {
             detailModal.setTranslateY(-16.0);
         }
         if (detailModalController != null) {
-            detailModalController.setOnSearchAssigned(this::focusSearchOnCenter);
+            // No-op: setOnSearchAssigned was removed.
             detailModalController.setOnOpenRoster(this::openRosterForCenter);
         }
     }
