@@ -919,3 +919,50 @@
     -fx-border-color: #dc2626;
     -fx-text-fill: #dc2626;
 }
+
+
+.event-section-header {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94a3b8;
+    -fx-padding: 10px 2px 2px 2px;
+}
+
+.alert-item-active {
+    -fx-border-width: 1px 1px 1px 4px;
+    -fx-border-color: #334155 #334155 #334155 #10b981;
+}
+.alert-item-active:hover {
+    -fx-border-color: #334155 #334155 #334155 #10b981;
+    -fx-background-color: #334155;
+}
+
+.alert-item-inactive {
+    -fx-border-width: 1px 1px 1px 4px;
+    -fx-border-color: #334155 #334155 #334155 #ef4444;
+}
+.alert-item-inactive:hover {
+    -fx-border-color: #334155 #334155 #334155 #ef4444;
+    -fx-background-color: #334155;
+}
+
+.event-label-active {
+    -fx-text-fill: #10b981;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+.event-label-inactive {
+    -fx-text-fill: #ef4444;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.event-time {
+    -fx-font-size: 10px;
+    -fx-text-fill: #94a3b8;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: #ffffff;
+}
