@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 
 public class ExplorerMapHtmlProvider {
 
-    // --- CACHE LAYER (Singleton approach for resources) ---
+    // CACHE LAYER (Singleton approach for resources) ---
     private static String cachedHeadInjection = null;
 
     private ExplorerMapHtmlProvider() {}
