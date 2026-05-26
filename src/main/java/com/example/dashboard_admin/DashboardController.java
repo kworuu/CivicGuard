@@ -68,7 +68,7 @@ public class DashboardController {
     private final InventoryItemDao inventoryDao = new InventoryItemDao();
     private final TransactionDao transactionDao = new TransactionDao();
 
-    //Observable Property so listeners update items automatically
+    // Observable Property so listeners update items automatically
     private final StringProperty selectedStatusFilter = new SimpleStringProperty("ALL");
     private final EvacuationCenterDao evacuationCenterDao = new EvacuationCenterDao();
 

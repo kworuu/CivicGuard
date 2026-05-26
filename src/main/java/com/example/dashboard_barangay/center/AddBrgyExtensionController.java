@@ -43,7 +43,7 @@ public class AddBrgyExtensionController {
             }
         });
 
-        // FIXED: Dynamically fetch the current logged-in Barangay's location!
+
         double startLat = 10.3157; // Fallback to Cebu City Center
         double startLng = 123.8854;
         int startZoom = 15;
