@@ -1,31 +1,3 @@
-/*
- * CivicGuard — "Trustworthy Municipal Tool" Design System
- * =========================================================
- * Palette:
- *   Canvas    #F7F5EE  — Soft linen / aged paper
- *   Surface   #FFFFFF  — Pure white for cards and panels
- *   Border    #E0D4BE  — Warm taupe dividers
- *   Accent    #5A6E4F  — Muted forest green  (primary actions, active states)
- *   Accent-2  #8FA882  — Lighter sage (hover, secondary)
- *   Danger    #A0432F  — Terracotta red (FULL status, critical alerts)
- *   Warning   #B07D3C  — Amber ochre (warning alerts)
- *   Text-1    #1C1917  — Near-black headings
- *   Text-2    #57534E  — Warm mid-grey body
- *   Text-3    #A8A29E  — Muted captions
- *
- * Fonts:
- *   Primary  : IBM Plex Sans (loaded via @font-face if available, else Segoe UI)
- *   Mono     : JetBrains Mono (for coordinates and data values)
- *
- * Notes:
- *   JavaFX CSS does not support @import or Google Fonts. Fonts should be
- *   bundled under resources/fonts/ and loaded in the Application start()
- *   via Font.loadFont(). The stack below falls back gracefully.
- */
-
-/* ═══════════════════════════════════════════════════════════════
-   ROOT / CANVAS
-   ═══════════════════════════════════════════════════════════════ */
 
 .root-pane {
     -fx-background-color: #F7F5EE;
@@ -793,7 +765,6 @@
     -fx-background-radius: 3;
 }
 
-/* Section header (ACTIVE / INACTIVE) */
 .kiosk-event-section-header {
     -fx-font-size: 11;
     -fx-font-weight: bold;
@@ -801,29 +772,23 @@
     -fx-padding: 10 2 2 2;
 }
 
-/* ── Event card text (cards keep the dark .alert-item background) ── */
-
-/* Timestamp line — NOT bold */
 .kiosk-event-cell .alert-time {
     -fx-font-size: 10;
     -fx-text-fill: #94a3b8;
     -fx-font-weight: normal;
 }
 
-/* Center name — white */
 .kiosk-event-cell .alert-title {
     -fx-font-size: 13;
     -fx-font-weight: bold;
     -fx-text-fill: #ffffff;
 }
 
-/* Event label — base (overridden per active/inactive below) */
 .kiosk-event-cell .alert-qty {
     -fx-font-size: 12;
     -fx-wrap-text: true;
 }
 
-/* ACTIVE centers — dark card, dark green event label + green left accent */
 .kiosk-event-cell .alert-item-warning {
     -fx-background-color: #1e293b;
     -fx-border-width: 1 1 1 4;
@@ -837,7 +802,6 @@
     -fx-font-weight: bold;
 }
 
-/* INACTIVE centers — dark card, red event label + red left accent */
 .kiosk-event-cell .alert-item-info {
     -fx-background-color: #1e293b;
     -fx-border-width: 1 1 1 4;

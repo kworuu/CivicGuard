@@ -29,10 +29,9 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.Set;
-import java.util.HashSet;
 
 public class MapViewController implements Initializable, com.example.util.CenterEventObserver {
 
@@ -58,6 +57,8 @@ public class MapViewController implements Initializable, com.example.util.Center
     @FXML private Button buttonOverlayClose;
     @FXML private Button btnReturnHome;
     @FXML private VBox eventsContainer;
+    @FXML private javafx.scene.control.TextField searchField;
+    @FXML private javafx.scene.control.ToggleButton sortToggle;
 
     @FXML private Button navEvacuations;
     @FXML private Button navInventory;
@@ -79,6 +80,10 @@ public class MapViewController implements Initializable, com.example.util.Center
         navEvacuations.setOnAction(e -> SceneHelper.switchScene("/com/example/dashboard_admin/evacuation.fxml", navEvacuations));
         navInventory.setOnAction(e -> SceneHelper.switchScene("/com/example/dashboard_admin/inventory.fxml", navInventory));
 
+        if (searchField != null) {
+            searchField.textProperty().addListener((obs, oldVal, newVal) -> renderEventsPanel());
+        }
+
         // Start pulling standard database logs right away
         loadCentersAsync();
 
@@ -95,7 +100,6 @@ public class MapViewController implements Initializable, com.example.util.Center
     private void loadCentersAsync() {
         Thread worker = new Thread(() -> {
             List<CenterData> loadedCenters = queryCentersFromDB();
-            List<com.example.util.CenterEvent> recentLogs = queryRecentLogsFromDB();
 
             Platform.runLater(() -> {
                 centers.clear();
@@ -111,7 +115,7 @@ public class MapViewController implements Initializable, com.example.util.Center
                 }
 
                 // Populates the chronological activity stream independently of map state
-                populateRecentActivityLog(recentLogs);
+                renderEventsPanel();
             });
         }, "admin-map-centers-loader");
         worker.setDaemon(true);
@@ -321,60 +325,96 @@ public class MapViewController implements Initializable, com.example.util.Center
         vboxMapOverlay.setManaged(true);
     }
 
-    private void populateRecentActivityLog(List<com.example.util.CenterEvent> events) {
+    private boolean isActive(CenterData c) {
+        String label = c.eventLabel();
+        return label != null
+                && !label.isBlank()
+                && !"No active event".equalsIgnoreCase(label.trim());
+    }
+
+    private boolean matchesQuery(CenterData c, String q) {
+        return contains(c.name(), q)
+                || contains(c.barangay(), q)
+                || contains(c.eventLabel(), q);
+    }
+
+    private static boolean contains(String field, String q) {
+        return field != null && field.toLowerCase().contains(q);
+    }
+
+    private void renderEventsPanel() {
         if (eventsContainer == null) return;
         eventsContainer.getChildren().clear();
 
-        if (events.isEmpty()) {
-            Label noEventsLabel = new Label("No recent updates or events logged.");
-            noEventsLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-style: italic; -fx-font-size: 13px; -fx-padding: 10px;");
-            eventsContainer.getChildren().add(noEventsLabel);
+        String query = searchField != null ? searchField.getText() : "";
+        final String q = query == null ? "" : query.trim().toLowerCase();
+
+        boolean descending = sortToggle != null && sortToggle.isSelected();
+        Comparator<CenterData> byName =
+                Comparator.comparing(c -> c.name() == null ? "" : c.name().toLowerCase());
+        if (descending) byName = byName.reversed();
+
+        List<CenterData> active = new ArrayList<>();
+        List<CenterData> inactive = new ArrayList<>();
+        for (CenterData c : centers) {
+            if (!q.isEmpty() && !matchesQuery(c, q)) continue;
+            (isActive(c) ? active : inactive).add(c);
+        }
+        active.sort(byName);
+        inactive.sort(byName);
+
+        if (active.isEmpty() && inactive.isEmpty()) {
+            Label empty = new Label("No event centers found.");
+            empty.setStyle("-fx-text-fill: #94a3b8; -fx-font-style: italic; -fx-font-size: 13px; -fx-padding: 10px;");
+            eventsContainer.getChildren().add(empty);
             return;
         }
 
-        Set<String> alreadyDisplayedCenters = new HashSet<>();
-
-        for (com.example.util.CenterEvent event : events) {
-            if (!alreadyDisplayedCenters.contains(event.centerName())) {
-                alreadyDisplayedCenters.add(event.centerName());
-
-                VBox card = new VBox();
-                card.setSpacing(6.0);
-                card.getStyleClass().add("alert-item");
-                card.setStyle("-fx-cursor: hand;");
-
-                // Clicking an alert shifts the view focus layout drawer directly onto the map pin!
-                card.setOnMouseClicked(e -> onMarkerClicked(String.valueOf(event.centerId())));
-
-                VBox titleVBox = new VBox();
-                titleVBox.setSpacing(2.0);
-                Label title = new Label(event.centerName());
-                title.getStyleClass().add("alert-title");
-                title.setStyle("-fx-text-fill: #ffffff;");
-                title.setWrapText(true);
-
-                Label eventLabel = new Label(event.eventLabel());
-                eventLabel.getStyleClass().add("alert-location");
-                eventLabel.setStyle("-fx-text-fill: #059669; -fx-font-weight: bold;");
-                eventLabel.setWrapText(true);
-                titleVBox.getChildren().addAll(title, eventLabel);
-
-                HBox detailsBox = new HBox();
-                detailsBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-
-                Region spacer = new Region();
-                HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
-
-                Label timestampLabel = new Label(event.timestamp());
-                timestampLabel.getStyleClass().add("alert-location");
-                timestampLabel.setStyle("-fx-text-fill: #ffffff;");
-
-                detailsBox.getChildren().addAll(spacer, timestampLabel);
-                card.getChildren().addAll(titleVBox, detailsBox);
-
-                eventsContainer.getChildren().add(card);
-            }
+        if (!active.isEmpty()) {
+            eventsContainer.getChildren().add(sectionHeader("ACTIVE — " + active.size()));
+            for (CenterData c : active) eventsContainer.getChildren().add(buildEventCard(c, true));
         }
+        if (!inactive.isEmpty()) {
+            eventsContainer.getChildren().add(sectionHeader("INACTIVE — " + inactive.size()));
+            for (CenterData c : inactive) eventsContainer.getChildren().add(buildEventCard(c, false));
+        }
+    }
+
+    private Label sectionHeader(String text) {
+        Label header = new Label(text);
+        header.getStyleClass().add("event-section-header");
+        return header;
+    }
+
+    private VBox buildEventCard(CenterData c, boolean active) {
+        VBox card = new VBox(5.0);
+        card.getStyleClass().addAll("alert-item", active ? "alert-item-active" : "alert-item-inactive");
+        card.setStyle("-fx-cursor: hand;");
+        card.setOnMouseClicked(e -> onMarkerClicked(String.valueOf(c.id())));
+
+        String ts = c.updatedAt() != null ? c.updatedAt().replace("Updated: ", "") : "";
+        Label timeLabel = new Label((active ? "● " : "○ ") + ts);
+        timeLabel.getStyleClass().add("event-time");
+
+        Label titleLabel = new Label(c.name());
+        titleLabel.getStyleClass().add("alert-title");
+        titleLabel.setStyle("-fx-text-fill: #ffffff;");
+        titleLabel.setWrapText(true);
+
+        Label bodyLabel = new Label(active ? c.eventLabel() : "No active event");
+        bodyLabel.getStyleClass().add(active ? "event-label-active" : "event-label-inactive");
+        bodyLabel.setWrapText(true);
+
+        card.getChildren().addAll(timeLabel, titleLabel, bodyLabel);
+        return card;
+    }
+
+    @FXML
+    private void handleSortToggle() {
+        if (sortToggle != null) {
+            sortToggle.setText(sortToggle.isSelected() ? "Z→A" : "A→Z");
+        }
+        renderEventsPanel();
     }
 
     @Override
