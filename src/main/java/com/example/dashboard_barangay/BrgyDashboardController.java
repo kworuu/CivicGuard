@@ -22,8 +22,7 @@ import javafx.scene.layout.*;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 
-import java.io.File;
-import java.io.FileInputStream;
+import java.io.InputStream;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -446,13 +445,16 @@ public class BrgyDashboardController {
         labelOverlayTimestamp.setText(c.updatedAt());
 
         if (c.photoPath() != null && !c.photoPath().isBlank()) {
-            try {
-                String relativePath = c.photoPath().startsWith("/") ? c.photoPath().substring(1) : c.photoPath();
-                File imageFile = new File(relativePath);
-                Image img = new Image(new FileInputStream(imageFile));
-                imgOverlayCenter.setImage(img);
-                imgOverlayCenter.setVisible(true);
-                imgOverlayCenter.setManaged(true);
+            try (InputStream imgStream = getClass().getResourceAsStream(c.photoPath())) {
+                if (imgStream != null) {
+                    Image img = new Image(imgStream);
+                    imgOverlayCenter.setImage(img);
+                    imgOverlayCenter.setVisible(true);
+                    imgOverlayCenter.setManaged(true);
+                } else {
+                    imgOverlayCenter.setVisible(false);
+                    imgOverlayCenter.setManaged(false);
+                }
             } catch (Exception e) {
                 System.err.println("Could not load image for overlay: " + c.photoPath());
                 imgOverlayCenter.setVisible(false);
@@ -549,10 +551,10 @@ public class BrgyDashboardController {
         imgCard.setStyle("-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 4, 0, 0, 2);");
 
         if (c.photoPath() != null && !c.photoPath().isBlank()) {
-            try {
-                String relativePath = c.photoPath().startsWith("/") ? c.photoPath().substring(1) : c.photoPath();
-                File imageFile = new File(relativePath);
-                imgCard.setImage(new Image(new FileInputStream(imageFile)));
+            try (InputStream imgStream = getClass().getResourceAsStream(c.photoPath())) {
+                if (imgStream != null) {
+                    imgCard.setImage(new Image(imgStream));
+                }
             } catch (Exception ignored) {}
         }
 

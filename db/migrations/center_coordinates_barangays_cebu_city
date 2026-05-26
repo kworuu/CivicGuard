@@ -1,0 +1,134 @@
+-- Update Lahug
+UPDATE users SET latitude = 10.324833, longitude = 123.898274, zoom = 15 WHERE username = 'brgy_lahug';
+
+-- Update Mabolo
+UPDATE users SET latitude = 10.313431, longitude = 123.914278, zoom = 15 WHERE username = 'brgy_mabolo';
+
+-- Update Guadalupe
+UPDATE users SET latitude = 10.321441, longitude = 123.884544, zoom = 15 WHERE username = 'brgy_guadalupe';
+
+-- Update Adlaon
+UPDATE users SET latitude = 10.437037, longitude = 123.869471, zoom = 15 WHERE username = 'brgy_adlaon';
+
+-- Update Agsungot
+UPDATE users SET latitude = 10.434552, longitude = 123.911053, zoom = 15 WHERE username = 'brgy_agsungot';
+
+-- Update Apas
+UPDATE users SET latitude = 10.336502, longitude = 123.906107, zoom = 15 WHERE username = 'brgy_apas';
+
+-- Update Babag
+UPDATE users SET latitude = 10.380046, longitude = 123.856203, zoom = 15 WHERE username = 'brgy_babag';
+
+-- Update Binaliw
+UPDATE users SET latitude = 10.424886, longitude = 123.916146, zoom = 15 WHERE username = 'brgy_binaliw';
+
+-- Update Bonbon
+UPDATE users SET latitude = 10.367974, longitude = 123.832080, zoom = 15 WHERE username = 'brgy_bonbon';
+
+-- Update Bulacao
+UPDATE users SET latitude = 10.275413, longitude = 123.851352, zoom = 15 WHERE username = 'brgy_bulacao';
+
+-- Update Day-as
+UPDATE users SET latitude = 10.301756, longitude = 123.902125, zoom = 15 WHERE username = 'brgy_dayas';
+
+-- Update Duljo Fatima
+UPDATE users SET latitude = 10.294934, longitude = 123.885775, zoom = 15 WHERE username = 'brgy_duljo_fatima';
+
+-- Update Ermita
+UPDATE users SET latitude = 10.291894, longitude = 123.896260, zoom = 15 WHERE username = 'brgy_ermita';
+
+-- Update Guba
+UPDATE users SET latitude = 10.425195, longitude = 123.890122, zoom = 15 WHERE username = 'brgy_guba';
+
+-- Update Inayawan
+UPDATE users SET latitude = 10.276552, longitude = 123.857346, zoom = 15 WHERE username = 'brgy_inayawan';
+
+-- Update Kamputhaw
+UPDATE users SET latitude = 10.318159, longitude = 123.897509, zoom = 15 WHERE username = 'brgy_kamputhaw';
+
+-- Update Kasambagan
+UPDATE users SET latitude = 10.324576, longitude = 123.910787, zoom = 15 WHERE username = 'brgy_kasambagan';
+
+-- Update Kinasang-an
+UPDATE users SET latitude = 10.282262, longitude = 123.859050, zoom = 15 WHERE username = 'brgy_kinasangan';
+
+-- Update Lusaran
+UPDATE users SET latitude = 10.490854, longitude = 123.891206, zoom = 15 WHERE username = 'brgy_lusaran';
+
+-- Update Malubog
+UPDATE users SET latitude = 10.379493, longitude = 123.868862, zoom = 15 WHERE username = 'brgy_malubog';
+
+-- Update Mambaling
+UPDATE users SET latitude = 10.290557, longitude = 123.875018, zoom = 15 WHERE username = 'brgy_mambaling';
+
+-- Update Pahina Central
+UPDATE users SET latitude = 10.297558, longitude = 123.892378, zoom = 15 WHERE username = 'brgy_pahina_central';
+
+-- Update Pamutan
+UPDATE users SET latitude = 10.337716, longitude = 123.841226, zoom = 15 WHERE username = 'brgy_pamutan';
+
+-- Update Parian
+UPDATE users SET latitude = 10.299111, longitude = 123.903165, zoom = 15 WHERE username = 'brgy_parian';
+
+-- Update Paril
+UPDATE users SET latitude = 10.470290, longitude = 123.914601, zoom = 15 WHERE username = 'brgy_paril';
+
+-- Update Poblacion Pardo
+UPDATE users SET latitude = 10.279256, longitude = 123.855709, zoom = 15 WHERE username = 'brgy_poblacion_pardo';
+
+-- Update Pulangbato
+UPDATE users SET latitude = 10.397773, longitude = 123.915221, zoom = 15 WHERE username = 'brgy_pulangbato';
+
+-- Update Pung-ol Sibugay
+UPDATE users SET latitude = 10.400825, longitude = 123.851494, zoom = 15 WHERE username = 'brgy_pungol_sibugay';
+
+-- Update Sambag 1
+UPDATE users SET latitude = 10.299181, longitude = 123.893474, zoom = 15 WHERE username = 'brgy_sambag1';
+
+-- Update Sambag 2
+UPDATE users SET latitude = 10.305468, longitude = 123.890517, zoom = 15 WHERE username = 'brgy_sambag2';
+
+-- Update San Antonio
+UPDATE users SET latitude = 10.302890, longitude = 123.899426, zoom = 15 WHERE username = 'brgy_san_antonio';
+
+-- Update San Jose
+UPDATE users SET latitude = 10.379771, longitude = 123.913464, zoom = 15 WHERE username = 'brgy_san_jose';
+
+-- Update San Roque
+UPDATE users SET latitude = 10.295185, longitude = 123.907812, zoom = 15 WHERE username = 'brgy_san_roque';
+
+-- Update Sapangdaku
+UPDATE users SET latitude = 10.335038, longitude = 123.872679, zoom = 15 WHERE username = 'brgy_sapangdaku';
+
+-- Update Sinsin
+UPDATE users SET latitude = 10.344894, longitude = 123.780933, zoom = 15 WHERE username = 'brgy_sinsin';
+
+-- Update Sirao
+UPDATE users SET latitude = 10.416702, longitude = 123.870732, zoom = 15 WHERE username = 'brgy_sirao';
+
+-- Update Sto. Nino
+UPDATE users SET latitude = 10.295011, longitude = 123.902867, zoom = 15 WHERE username = 'brgy_sto_nino';
+
+-- Update T. Padilla
+UPDATE users SET latitude = 10.304228, longitude = 123.904244, zoom = 15 WHERE username = 'brgy_t_padilla';
+
+-- Update Tabunan
+UPDATE users SET latitude = 10.442512, longitude = 123.823278, zoom = 15 WHERE username = 'brgy_tabunan';
+
+-- Update Tagba-o
+UPDATE users SET latitude = 10.445520, longitude = 123.840117, zoom = 15 WHERE username = 'brgy_tagbao';
+
+-- Update Talamban
+UPDATE users SET latitude = 10.369715, longitude = 123.917373, zoom = 15 WHERE username = 'brgy_talamban';
+
+-- Update Tejero
+UPDATE users SET latitude = 10.300779, longitude = 123.907218, zoom = 15 WHERE username = 'brgy_tejero';
+
+-- Update Tinago
+UPDATE users SET latitude = 10.296998, longitude = 123.908865, zoom = 15 WHERE username = 'brgy_tinago';
+
+-- Update Tisa
+UPDATE users SET latitude = 10.298531, longitude = 123.869570, zoom = 15 WHERE username = 'brgy_tisa';
+
+-- Update Toong
+UPDATE users SET latitude = 10.310715, longitude = 123.824381, zoom = 15 WHERE username = 'brgy_toong';
