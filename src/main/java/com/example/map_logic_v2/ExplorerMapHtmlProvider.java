@@ -18,16 +18,25 @@ public class ExplorerMapHtmlProvider {
 
         String localCss = readLocalResource("/leaflet/leaflet.css");
         String localJs = readLocalResource("/leaflet/leaflet.js");
+        String markerClusterCss = readLocalResource("/leaflet/MarkerCluster.css");
+        String markerClusterDefaultCss = readLocalResource("/leaflet/MarkerCluster.Default.css");
+        String markerClusterJs = readLocalResource("/leaflet/leaflet.markercluster.js");
+
+
 
         if (localCss != null && localJs != null) {
-            cachedHeadInjection = "<style>\n" + localCss + "\n</style>\n" +
+            cachedHeadInjection = "<style>\n" + localCss + "\n" + markerClusterCss + "\n" + markerClusterDefaultCss + "\n</style>\n" +
                     "<script>var L_DISABLE_3D = true;</script>\n" +
-                    "<script>\n" + localJs + "\n</script>\n";
+                    "<script>\n" + localJs + "\n</script>\n" +
+                    "<script>\n" + markerClusterJs + "\n</script>\n";
         } else {
             System.err.println("WARNING: Local Leaflet resources not found. Falling back to CDN.");
             cachedHeadInjection = "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\" />\n" +
                     "<script>var L_DISABLE_3D = true;</script>\n" +
-                    "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>\n";
+                    "<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\"></script>\n" +
+                    "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css\" />\n" +
+                    "<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css\" />\n" +
+                    "<script src=\"https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js\"></script>\n";
         }
     }
 
@@ -48,9 +57,6 @@ public class ExplorerMapHtmlProvider {
         <head>
             <meta charset="utf-8" />
             __HEAD_INJECTION__
-            <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-            <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-            <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
             <style>
                 body { padding: 0; margin: 0; background-color: #0f172a; }
                 html, body, #map { height: 100%; width: 100%; }
